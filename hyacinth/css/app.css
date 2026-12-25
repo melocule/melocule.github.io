@@ -21,7 +21,7 @@ body:not(.boot) #boot { opacity: 0; pointer-events: none; }
 .bar, .panel, .pop { background: var(--ink); border-radius: 18px; box-shadow: 0 8px 30px rgba(52,32,84,.28), 0 1px 0 rgba(255,255,255,.08) inset; }
 .bar { display: flex; gap: 2px; padding: 5px; align-items: center; }
 .ib { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; position: relative; flex: none; transition: background .15s, color .15s, scale .15s; }
-.ib svg { width: 25px; height: 25px; } .ib:active { scale: .92; } .ib.on { background: var(--fg); color: var(--ink); } .ib[disabled] { opacity: .3; pointer-events: none; }
+.ib svg { width: 25px; height: 25px; } .ib svg.roomy { width: 29px; height: 29px; } .ib:active { scale: .92; } .ib.on { background: var(--fg); color: var(--ink); } .ib[disabled] { opacity: .3; pointer-events: none; }
 @media (hover: hover) { .ib:not(.on):hover { background: var(--ink2); } }
 .sep { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }
 

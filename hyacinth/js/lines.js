@@ -1,9 +1,9 @@
 // The first drawing on every petal: five fine lines fanning out from the root.
-import { MAP } from './shape.js?v=62ac8db7';
-import { SPEC, Stroke, keep } from './paint.js?v=62ac8db7';
-import { brushById } from './app.js?v=62ac8db7';
-import { acts } from './studio.js?v=62ac8db7';
-import { record } from './state.js?v=62ac8db7';
+import { MAP } from './shape.js?v=275c82af';
+import { SPEC, Stroke, keep } from './paint.js?v=275c82af';
+import { brushById } from './app.js?v=275c82af';
+import { acts } from './studio.js?v=275c82af';
+import { record } from './state.js?v=275c82af';
 export const LINE = { size: .025, opacity: .82, brush: 'liner' }, ORDER = [0, -1, 1, -2, 2];
 export function linePath(j, n = 30) { const a = j * .1, r0 = .18, r1 = .95 - .12 * Math.abs(j), o = []; for (let i = 0; i <= n; i++) { const t = i / n, r = r0 + (r1 - r0) * t; o.push([Math.sin(a) * r, Math.cos(a) * r, .45 + .5 * Math.sin(Math.PI * (t * .78 + .16))]); } return o; }
 export function defaultLines(which = ORDER) { // drawn quietly, without the demonstration

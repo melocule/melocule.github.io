@@ -1,7 +1,7 @@
 // The world outside the page: saving files and keeping cards that were sent as links.
 // On claude.ai the page asks its host. On any other web server the browser does the saving, and links need a
 // small store (see store.js, or set window.CARD_STORE = { put: async blob => id, get: async id => object } yourself).
-import { shop } from './store.js?v=62ac8db7';
+import { shop } from './store.js?v=275c82af';
 export const hosted = !!window.claude?.use;
 const got = {};
 export const use = (name, ms = 9000) => got[name] ||= !hosted ? Promise.resolve(null) : Promise.race([window.claude.use(name).catch(() => null), new Promise(r => setTimeout(r, ms, null))]).then(v => { if (!v) delete got[name]; return v; });
