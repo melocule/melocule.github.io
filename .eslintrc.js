@@ -9,6 +9,7 @@ module.exports = {
     'plugin:nuxt/recommended',
     'prettier',
   ],
+  ignorePatterns: ['static/hyacinth'],
   plugins: [],
   // add your custom rules here
   rules: {},
