@@ -37,8 +37,8 @@ export function initWorld() {
       if(uLive==3)T=applyStroke(T,texelFetch(uS,ivec2(gl_FragCoord.xy),0).rg,gl_FragCoord.xy/uLivePPI);
       T*=uTopOn;c=T.rgb+c*(1.-T.a);
       if(uTplOn>0.){vec4 t=f?texture(uTplF,u):texture(uTplB,u);c=mix(c,t.rgb+c*(1.-t.a),uTplOn);}
-      vec2 p=vL/${R.toFixed(3)}/(vT.y>5.5?.97:1.)-vec2(0.,${TIP_D.toFixed(6)});float q=length(p),d=${TIP_R.toFixed(6)}-q,w=uLine.w,s=uSel[int(vT.x)];
-      if(p.y>-.3827*q){float e=max(fwidth(d),1e-5);c=mix(c,uLine.rgb,(1.-smoothstep(w-e,w+e,d))*step(.0001,w));if(s>0.)c=mix(c,vec3(1.),s*(1.-smoothstep(.03,.045,d)));}
+      vec2 p=vL/${R.toFixed(3)}/(vT.y>5.5?.97:1.)-vec2(0.,${TIP_D.toFixed(6)});float q=length(p),d=p.y>-.38268*q?${TIP_R.toFixed(6)}-q:length(vec2(abs(p.x),p.y)-${TIP_R.toFixed(6)}*vec2(.92388,-.38268)),w=uLine.w,s=uSel[int(vT.x)],e=max(fwidth(d),1e-5); // how far from the cut edge, or from the notch where two petals part. Measured outside any branch: graphics chips leave it undefined inside one
+      c=mix(c,uLine.rgb,(1.-smoothstep(w-e,w+e,d))*step(.0001,w));if(s>0.)c=mix(c,vec3(1.),s*(1.-smoothstep(.03,.045,d)));
       if(uFlat>.5){o=vec4(c,1.);return;}
       vec3 n=normalize(vN)*(f?1.:-1.),z=lit(c,n,vW,.16)*mix(f?.8:.9,1.,smoothstep(.0,.5,length(vL)/${R.toFixed(3)}));c=mix(c,z,uLit);c*=mix(1.,.74,uDim*(1.-s));
       o=vec4(c*uAlpha,uAlpha);}`, ['aPos', 'aNor', 'aUV', 'aLoc', 'aTag']);

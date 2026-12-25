@@ -40,16 +40,26 @@ function cr(x, n) { // Catmull-Rom weights on 0..n, straight past the ends
   w.forEach((v, q) => { const a = i - 1 + q; if (a < 0) { put(0, 2 * v); put(1, -v); } else if (a > n) { put(n, 2 * v); put(n - 1, -v); } else put(a, v); });
   return m;
 }
+/* where on the simulated grid a point of the flat paper really lies. Between grid lines the two drift apart, most of all beside the notches, which would bend the outline there */
+const node = Array.from({ length: NA + 1 }, (_, j) => Array.from({ length: NR + 1 }, (_, i) => { const f = phiU(j / NA), q = Math.pow(i / NR, .9) * rim(f) * R; return [q * Math.sin(f), q * Math.cos(f)]; }));
+function onGrid(ju, iu, x, y) {
+  const at = (j, i) => { let X = 0, Y = 0; for (const [a, p] of cr(j, NA)) for (const [b, r] of cr(i, NR)) { X += p * r * node[a][b][0]; Y += p * r * node[a][b][1]; } return [X, Y]; }, edge = ju == 0 || ju == NA, e = 1e-3; let j = ju, i = iu;
+  for (let n = 0; n < 12; n++) {
+    const [X, Y] = at(j, i), dx = x - X, dy = y - Y; if (Math.hypot(dx, dy) < 1e-7) break; const [ax, ay] = at(j, i + e), ux = (ax - X) / e, uy = (ay - Y) / e; if (edge) { i += (dx * ux + dy * uy) / (ux * ux + uy * uy); continue; } // a crease stays a crease
+    const s = j + e > NA ? -e : e, [bx, by] = at(j + s, i), vx = (bx - X) / s, vy = (by - Y) / s, D = vx * uy - vy * ux; if (Math.abs(D) < 1e-9) break; j = clamp(j + clamp((dx * uy - dy * ux) / D, -.5, .5), .02, NA - .02); i = clamp(i + clamp((vx * dy - vy * dx) / D, -.5, .5), .02, NR + .8);
+  }
+  return [j, i];
+}
 export const mesh = (() => {
   const N = VN * NF, flat = new Float32Array(N * 2), loc = new Float32Array(N * 2), tag = new Float32Array(N * 2), uv = new Float32Array(N * 2), st = new Float32Array(VN * 2), idx = [], wi = new Uint16Array(VN * 16), ww = new Float32Array(VN * 16), ni = new Uint16Array(VN * 4), nw = new Float32Array(VN * 4);
   let v = 0;
   for (let k = 0; k < NP; k++) {
     const sc = k == 6 ? TAB : 1, a = mid(k), a0 = a + Q8, a1 = a - Q8, den = Math.sin(a1 - a0), b = v;
     const add = (ju, iu) => { // ju in 0..NA, iu in 0..NR
-      const f = phiU(ju / NA), q = Math.pow(iu / NR, .9) * rim(f) * R * sc, x = q * Math.cos(a - f), y = q * Math.sin(a - f), wj = cr(ju, NA), wr = cr(iu * Math.pow(sc, 1 / .9), NR), m = new Map();
+      const f = phiU(ju / NA), q = Math.pow(iu / NR, .9) * rim(f) * R * sc, x = q * Math.cos(a - f), y = q * Math.sin(a - f), [ej, ei] = iu ? onGrid(ju, iu * Math.pow(sc, 1 / .9), q * Math.sin(f), q * Math.cos(f)) : [ju, 0], wj = cr(ej, NA), wr = cr(ei, NR), m = new Map();
       for (const [j, p] of wj) for (const [i, r] of wr) { const id = simId(k, j, i); m.set(id, (m.get(id) || 0) + p * r); }
       let c = 0; for (const [id, w] of m) if (Math.abs(w) > 1e-7) { wi[v * 16 + c] = id; ww[v * 16 + c] = w; c++; }
-      const j0 = Math.min(NA - 1, Math.floor(ju)), i0 = Math.min(NR - 1, Math.floor(iu)), tj = ju - j0, ti = iu - i0, g = (j, i) => ((k % 6) * (NA + 1) + j) * (NR + 1) + i;
+      const nj = clamp(ej, 0, NA), nr = Math.min(ei, NR), j0 = Math.min(NA - 1, Math.floor(nj)), i0 = Math.min(NR - 1, Math.floor(nr)), tj = nj - j0, ti = nr - i0, g = (j, i) => ((k % 6) * (NA + 1) + j) * (NR + 1) + i;
       ni.set([g(j0, i0), g(j0 + 1, i0), g(j0, i0 + 1), g(j0 + 1, i0 + 1)], v * 4); nw.set([(1 - tj) * (1 - ti), tj * (1 - ti), (1 - tj) * ti, tj * ti], v * 4);
       st[v * 2] = (x * Math.sin(a1) - y * Math.cos(a1)) / den; st[v * 2 + 1] = (Math.cos(a0) * y - Math.sin(a0) * x) / den;
       for (let n = 0; n < NF; n++) {
@@ -71,6 +81,7 @@ export const mesh = (() => {
 const raw = (() => { const b = atob(bloom), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); })(), FRAMES = raw.length / (NF * VF * 3);
 const simP = new Float32Array(NF * VF * 3), gridN = new Float32Array(6 * (NA + 1) * (NR + 1) * 3);
 export function poseOpen(gam, z = .03, only = null) {
+  if (!touching) { touching = []; poseOpen(180); touching = findTouching(); }
   const x = clamp(gam / 180) * (FRAMES - 1), i = Math.min(FRAMES - 2, Math.floor(x)), w = x - i, q = R / 8000, W = NF * VF * 3, A = i * W, B = A + W;
   for (let v = 0; v < W; v++) simP[v] = (raw[A + v] * (1 - w) + raw[B + v] * w) * q;
   const { pos, nor, wi, ww, ni, nw } = mesh, G = (NR + 1) * 3;
@@ -95,11 +106,41 @@ export function poseOpen(gam, z = .03, only = null) {
       pos[o] = px + nx * d; pos[o + 1] = py + ny * d; pos[o + 2] = pz + nz * d + z; nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz;
     }
   }
+  if (!only) keepApart();
   { // paper never passes through the card: anything that sank into a page is laid on it instead
     const g = gam * DEG, c = Math.cos(g), s = Math.sin(g), z0 = z - .005 + spineAt(gam), E = .012, Y = S / 2 + .02;
     for (let i = 0; i < pos.length; i += 3) { if (Math.abs(pos[i + 1]) > Y) continue; const x = pos[i], w = pos[i + 2] - z0, d = x * c + w * s, h = x * s - w * c; if (d > -.05 && d < S + .02 && h < E && h > -.6) { pos[i] += (E - h) * s; pos[i + 2] -= (E - h) * c; } if (pos[i] > -.05 && pos[i] < S + .02 && pos[i + 2] < z - .005 + E) pos[i + 2] = z - .005 + E; }
   }
   mesh.ver++;
+}
+
+/* glued petals lie on each other without cutting through: a point of the upper petal that dipped into the lower one is lifted back out */
+let touching = null; const side = [0, 0]; // [how far above, how far beside] a triangle a point is
+function over(v, t) {
+  const { pos: P, idx } = mesh, a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
+  let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return null; nx /= l; ny /= l; nz /= l;
+  const dx = P[v] - P[a], dy = P[v + 1] - P[a + 1], dz = P[v + 2] - P[a + 2], h = dx * nx + dy * ny + dz * nz; side[0] = h; side[1] = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - h * h)); return [nx, ny, nz, a, b, c];
+}
+function findTouching() { // which point rests on which triangle, looked up once with the card open
+  const { pos: P, idx, IN } = mesh, T = IN / NP, out = [];
+  for (const [a, ka, b, kb] of PAIRS) {
+    if (!b) continue; const A = FL.indexOf(a), B = FL.indexOf(b);
+    for (const e of [-1, 0, 1]) for (let i = 0, k = (kb + e + NP) % NP; i < VP; i++) {
+      const v = (B * VN + k * VP + i) * 3; let best = -1, near = .12;
+      for (const d of [-1, 0, 1]) for (let t = A * IN + (ka + d + NP) % NP * T, end = t + T; t < end; t += 3) {
+        const q = idx[t] * 3; if (Math.abs(P[v] - P[q]) > .3 || Math.abs(P[v + 1] - P[q + 1]) > .3 || Math.abs(P[v + 2] - P[q + 2]) > .3) continue; const n = over(v, t); if (!n || Math.abs(side[0]) >= near) continue;
+        const h = side[0], f = [P[v] - n[0] * h, P[v + 1] - n[1] * h, P[v + 2] - n[2] * h], c = n.slice(3); let inside = true;
+        for (let s = 0; s < 3 && inside; s++) { const g = c[s], j = c[(s + 1) % 3], x = P[j] - P[g], y = P[j + 1] - P[g + 1], z = P[j + 2] - P[g + 2], X = f[0] - P[g], Y = f[1] - P[g + 1], Z = f[2] - P[g + 2]; inside = (y * Z - z * Y) * n[0] + (z * X - x * Z) * n[1] + (x * Y - y * X) * n[2] > -1e-9; }
+        if (inside) { near = Math.abs(h); best = t; }
+      }
+      if (best >= 0) out.push([v, best, k == 6 ? .005 : kb == 6 && k == 0 ? .013 : .008]); // the tab lies between its neighbour and its own first petal
+    }
+  }
+  return out;
+}
+function keepApart() {
+  const P = mesh.pos;
+  for (const [v, t, gap] of touching) { const n = over(v, t), h = side[0]; if (!n || h < -gap || h > .05 || side[1] > .2) continue; const m = h + gap; P[v] -= n[0] * m; P[v + 1] -= n[1] * m; P[v + 2] -= n[2] * m; }
 }
 
 /* ---- rigid folds used while building the card: each petal is a flat plate between two creases ---- */
