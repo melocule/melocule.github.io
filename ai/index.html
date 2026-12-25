@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Things I made with AI | Melody Liu</title>
+<link rel="icon" href="img/favicon.ico">
+<style>
+@font-face{font-family:Lobster;font-weight:400;font-display:swap;src:url(fonts/lobster-latin-400-normal.woff2)}
+@font-face{font-family:Quicksand;font-weight:500;font-display:swap;src:url(fonts/quicksand-latin-500-normal.woff2)}
+@font-face{font-family:Quicksand;font-weight:700;font-display:swap;src:url(fonts/quicksand-latin-700-normal.woff2)}
+@font-face{font-family:"Nanum Pen Script";font-weight:400;font-display:swap;src:url(fonts/nanum-pen-script-latin-400-normal.woff2)}
+:root{--ink:#291334;--paper:#faf7f5;--pop:cubic-bezier(.3,1.6,.5,1)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper);color:var(--ink);font:500 18px/1.5 Quicksand,sans-serif;cursor:url(img/cursor-main.png),auto}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+a,button{color:inherit;cursor:url(img/cursor-pointer.png),pointer}
+:focus-visible{outline:3px solid #e8a93a;outline-offset:6px;border-radius:12px}
+header{display:flex;justify-content:space-between;align-items:center;padding:44px 72px 0}
+header a{text-decoration:none}header nav a{margin-left:34px}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.logo{font:400 38px/1 Lobster,cursive}
+h1{font-weight:500;font-size:clamp(32px,3.4vw,50px);line-height:1.1;letter-spacing:-.01em;padding:34px 72px 0}
+
+/* The cloud. Everything is placed in % of the stage, so it scales as one picture. */
+#cloud{position:relative;width:min(100%,1440px,calc((100dvh - 160px)*2.02));min-width:min(100%,900px);aspect-ratio:1.95;margin:-40px auto 24px;container-type:inline-size}
+.o{position:absolute;left:var(--x);top:var(--y);width:var(--w);z-index:var(--z,1);background:none;border:0;padding:0;font:inherit;text-align:left;
+  transform:rotate(var(--r,0deg));animation:in .6s var(--pop) backwards;animation-delay:var(--d,0s);transition:opacity .25s}
+@keyframes in{from{opacity:0;transform:rotate(0) scale(.3)}}
+.b{display:block;transition:transform .35s var(--pop)}
+.b>*{animation:bob 5s ease-in-out infinite alternate;animation-delay:calc(var(--d,0s)*-7)}
+@keyframes bob{from{translate:0 -.35cqw}to{translate:0 .35cqw}}
+#cloud.on .o:not(.hot){opacity:.38}
+.o.hot{z-index:20}.o.hot .b{transform:scale(1.09)}
+.o img{display:block;width:100%;height:auto}
+.o.dachi.hot .b{animation:hop .45s ease-out}
+@keyframes hop{40%{transform:translateY(-14%) scale(1.09)}}
+
+.tank{display:block;aspect-ratio:1.64;border:.45cqw solid #fffffff0;border-radius:1.1cqw;outline:1px solid #29133433;background:url(img/tank.jpg) center/cover;box-shadow:0 1.2cqw 2.2cqw #2913342b}
+.phone{display:block;position:relative;aspect-ratio:.52;border:.5cqw solid var(--ink);border-radius:1.9cqw;overflow:hidden;background:var(--ink)}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.phone i{position:absolute;left:0;right:0;bottom:14%;background:#f03a24;color:#fff;font:700 italic 1.45cqw/1.8 Quicksand;text-align:center}
+.clip{display:block;position:relative;aspect-ratio:2.35;padding:4.2%;border-radius:1.2cqw;background:#1b1620;box-shadow:0 .9cqw 1.7cqw #29133436}
+.clip:before{content:"";position:absolute;left:12%;right:12%;top:-9%;height:15%;border-radius:9cqw;background:linear-gradient(#f4f2f6,#a9a4b1);z-index:-1}
+.scr{height:100%;border-radius:.45cqw;background:linear-gradient(100deg,#d98a1c,#f6cf6a);display:flex;align-items:center;gap:7%;overflow:hidden;color:#2b1704;font:400 1.7cqw/.98 "Nanum Pen Script",cursive}
+.cov{height:100%;aspect-ratio:1;background:#5b3a12 url(img/bee.png) center/62% no-repeat;image-rendering:pixelated;flex:none}
+
+#tag{position:absolute;z-index:30;transform:translate(-50%,-100%) scale(.7);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;font-weight:700;font-size:17px;white-space:nowrap;transition:opacity .15s,transform .25s var(--pop)}
+#tag.on{opacity:1;transform:translate(-50%,-100%)}
+
+/* The write-up */
+dialog{border:0;padding:0;margin:auto;width:min(1040px,calc(100vw - 40px));max-height:calc(100dvh - 40px);border-radius:26px;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#291334b8}
+dialog[open]{animation:open .4s var(--pop)}
+@keyframes open{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.sheet{display:grid;grid-template-columns:1.05fr 1fr;min-height:500px}
+.pic{background:var(--bg);display:flex;align-items:center;justify-content:center;gap:4%;padding:44px;container-type:inline-size;flex-wrap:wrap}
+.pic .tank{width:100%;border-width:6px;border-radius:16px}.pic .phone{width:230px;border-width:7px;border-radius:28px}.pic .phone i{font-size:22px}
+.pic .ad{width:264px;aspect-ratio:.5625}.pic .clip{width:92%;border-radius:22px;padding:4%}.pic .scr{font-size:7.2cqw;border-radius:9px}.pic .clip:before{z-index:0;top:-8%}
+.pic img{max-width:100%;height:auto}.pic .d{width:40%}
+.txt{padding:54px 48px 32px;display:flex;flex-direction:column}
+.txt h2{outline:0;font-weight:700;font-size:34px;line-height:1.15;letter-spacing:-.01em;margin-bottom:16px;padding-right:30px}
+.txt p{margin-bottom:14px;max-width:46ch}
+.go{display:inline-block;margin:10px 0 26px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:12px 24px}
+.go:hover{background:#46245a}
+.mv{margin-top:auto;display:flex;justify-content:space-between;gap:12px}
+.mv button{white-space:nowrap;background:none;border:0;font:700 17px Quicksand,sans-serif;padding:10px 0}.mv button:hover{text-decoration:underline;text-underline-offset:5px}
+#x{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:50%;background:#2913340f;font:500 26px/1 Quicksand,sans-serif}
+#x:hover{background:#29133422}
+
+#bee{position:fixed;left:0;top:0;width:25px;pointer-events:none;z-index:40;display:none}
+
+@media(max-width:760px){
+  header{padding:24px 22px 0}.logo{font-size:32px}header nav a{margin-left:20px}h1{padding:26px 22px 0}
+  #cloud{min-width:0;width:100%;aspect-ratio:.66;margin:6px 0 24px}
+  .o{left:var(--mx);top:var(--my);width:var(--mw)}
+  .tank{border-width:4px;border-radius:12px}.phone{border-width:5px;border-radius:20px}.phone i{font-size:4.4cqw}
+  .clip{border-radius:13px}.scr{font-size:4.6cqw;border-radius:5px}
+  @keyframes bob{from{translate:0 -.8cqw}to{translate:0 .8cqw}}
+  .sheet{grid-template-columns:1fr;min-height:0}.pic{padding:34px 26px;min-height:250px}.pic .phone{width:150px}.pic .ad{width:220px}.pic .phone i{font-size:15px}
+  .txt{padding:28px 24px 14px}.mv button{font-size:15px}.txt h2{outline:0;font-size:28px}#x{background:#ffffffd9}
+}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">&lt;ml/&gt;</a><nav><a href="/resume">Resume</a><a href="mailto:melody.liu.2@gmail.com">Contact</a></nav></header>
+<main>
+<h1>Things I made with AI</h1>
+<div id="cloud"><div id="tag" aria-hidden="true"></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="ttl"><button id="x" aria-label="Close">×</button><div class="sheet"><div class="pic" id="pic"></div><div class="txt"><h2 id="ttl" tabindex="-1" autofocus></h2><div id="body"></div><div class="mv"><button id="prev"></button><button id="next"></button></div></div></div></dialog>
+<img id="bee" src="img/bee.png" alt="">
+<script>
+// ---------- the projects: edit the words here ----------
+const A = {
+  tank: '<span class="tank"></span>',
+  phone: '<span class="phone"><video src="img/noodles.mp4" autoplay muted loop playsinline></video><i>They are.</i></span>',
+  card: '<img src="img/card.webp" alt="" width="1140" height="700">',
+  clip: '<span class="clip"><span class="scr"><span class="cov"></span><span>flight of the<br>bumblebee<br>rimsky-korsakov</span></span></span>',
+  d: (n) => `<img src="img/${n}.webp" alt="">`,
+};
+const PROJECTS = [
+  { id: 'tomodachi', name: 'Tomodachi Desktop', bg: '#d9ecf5', pic: ['melody','mika','juno','kai'].map((n) => `<img class="d" src="img/${n}.webp" alt="">`).join(''),
+    text: ['Tiny characters live along the bottom of your screen, one for each friend. When a friend opens YouTube, theirs pulls out a tiny laptop with YouTube on it. When they step away, it falls asleep.',
+      'It began as a hackathon project and I kept going. Now they have personalities, outfits and opinions about each other.'],
+    link: ['See the code', 'https://github.com/melocule/tomodachi-desktop'] },
+  { id: 'tank', name: 'Ghost fish tank', bg: '#0b2024', pic: A.tank,
+    text: ['A desk aquarium with nothing in it. A phone hidden in the base reflects off a tilted clear pane, so a sea angel seems to swim inside.',
+      'The animals react to your voice, and you can feed them by pretending to sprinkle food over the tank. I’m building the first one out of trash.'] },
+  { id: 'card', name: 'Pop-up flower card', bg: '#cbbee5', pic: A.card,
+    text: ['A bouquet you draw on, print and cut out. It folds flat into a card, then opens into seven flowers that spread past the edges.',
+      'It comes as layered files for Photoshop and Procreate, with a 3D guide that shows every fold.'] },
+  { id: 'clip', name: 'Music hair clip', bg: '#f6dfe4', pic: A.clip,
+    text: ['A hair clip with a tiny screen that shows the song you’re playing: the album cover, the title and the artist.',
+      'Tap the button on the clip, share the song from your phone, and it syncs over Wi-Fi.'],
+    link: ['See the code', 'https://github.com/melocule/music-hairclip'] },
+  { id: 'ad', name: 'Takeout ad', bg: '#f7d9c9', pic: '<span class="phone ad"><video src="img/ad.mp4" poster="img/ad.jpg" controls autoplay muted loop playsinline aria-label="The 11-second ad, with the restaurant’s logo and address blurred"></video></span>',
+    text: ['An 11-second practice ad for a new Chinese restaurant in my city. I picked the idea, the script and the style, and AI made the clips.',
+      'The first AI storefront looked great, but it stood on a street corner that doesn’t exist. I caught it, and we rebuilt it from photos of the real building. I blurred the logo and address here because the restaurant hasn’t seen the ad.'] },
+];
+// ---------- where each thing sits: x, y, width, tilt, layer | phone screens: x, y, width ----------
+const CLOUD = [
+  ['tank', A.tank, 33, 34, 31, -3, 2, 14, 27, 72],
+  ['card', A.card, 58, 13, 30, 6, 3, 34, 2, 63],
+  ['ad', A.phone, 19, 18, 12.6, -8, 3, 5, 3, 27],
+  ['tomodachi', A.d('kai'), 41, 12.5, 11.5, 4, 1, 4, 51, 27],
+  ['tomodachi', A.d('juno'), 32, 67, 12.5, -3, 5, 31, 58, 30],
+  ['tomodachi', A.d('melody'), 45, 70, 11.5, 3, 4, 63, 50.5, 28],
+  ['clip', A.clip, 58, 65, 21, -5, 6, 8, 79, 58],
+  ['tomodachi', A.d('mika'), 76, 56, 14.5, 5, 5, 68, 71, 30],
+  ['tomodachi', A.d('sleep'), 14, 74, 14.5, 4, 4, 66, 90, 28],
+];
+const $ = (id) => document.getElementById(id), cloud = $('cloud'), tag = $('tag'), dlg = $('dlg');
+CLOUD.forEach(([id, art, x, y, w, r, z, mx, my, mw], i) => {
+  const p = PROJECTS.find((q) => q.id === id), b = document.createElement('button');
+  const first = CLOUD.findIndex((c) => c[0] === id) === i;
+  b.className = 'o' + (id === 'tomodachi' ? ' dachi' : ''); b.dataset.p = id; b.setAttribute('aria-label', p.name);
+  if (!first) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); } // one stop per project
+  b.style.cssText = `--x:${x}%;--y:${y}%;--w:${w}%;--r:${r}deg;--z:${z};--mx:${mx}%;--my:${my}%;--mw:${mw}%;--d:${i * 0.07}s`;
+  b.innerHTML = `<span class="b">${art}</span>`;
+  b.onpointerenter = (e) => e.pointerType === 'mouse' && hot(b);
+  b.onpointerleave = b.onblur = () => hot(null);
+  b.onfocus = () => b.matches(':focus-visible') && hot(b);
+  b.onclick = () => { hot(null); show(PROJECTS.indexOf(p)); };
+  cloud.append(b);
+});
+function hot(b) {
+  cloud.classList.toggle('on', !!b); tag.classList.toggle('on', !!b);
+  for (const o of cloud.querySelectorAll('.o')) o.classList.toggle('hot', !!b && o.dataset.p === b.dataset.p);
+  if (!b) return;
+  tag.textContent = b.getAttribute('aria-label');
+  const c = cloud.getBoundingClientRect(), r = b.getBoundingClientRect();
+  tag.style.left = r.left - c.left + r.width / 2 + 'px'; tag.style.top = r.top - c.top - 12 + 'px';
+}
+let at = 0;
+function show(i) {
+  at = (i + PROJECTS.length) % PROJECTS.length;
+  const p = PROJECTS[at], n = PROJECTS.length;
+  $('pic').style.setProperty('--bg', p.bg); $('pic').innerHTML = p.pic; $('ttl').textContent = p.name;
+  $('body').innerHTML = p.text.map((t) => `<p>${t}</p>`).join('') + (p.link ? `<a class="go" href="${p.link[1]}" target="_blank" rel="noopener">${p.link[0]}</a>` : '');
+  $('prev').textContent = '← ' + PROJECTS[(at + n - 1) % n].name; $('next').textContent = PROJECTS[(at + 1) % n].name + ' →';
+  history.replaceState(null, '', '#' + p.id);
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+}
+$('prev').onclick = () => show(at - 1); $('next').onclick = () => show(at + 1); $('x').onclick = () => dlg.close();
+dlg.onclick = (e) => e.target === dlg && dlg.close();
+dlg.onclose = () => { $('pic').innerHTML = ''; history.replaceState(null, '', location.pathname); };
+dlg.onkeydown = (e) => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); };
+const asked = PROJECTS.findIndex((p) => '#' + p.id === location.hash); if (asked >= 0) show(asked);
+
+// ---------- the bee from the rest of the site ----------
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (calm) document.querySelectorAll('video').forEach((v) => { v.autoplay = false; v.pause(); });
+if (matchMedia('(pointer: fine)').matches && !calm) {
+  const bee = $('bee'), pos = { x: 60, y: 60 }, m = { x: 90, y: 90 }; let last = performance.now();
+  bee.style.display = 'block'; addEventListener('mousemove', (e) => { m.x = e.clientX; m.y = e.clientY; });
+  (function fly(t) {
+    const k = 1 - Math.pow(0.9, Math.min(4, (t - last) / 16.7)); last = t;
+    pos.x += (m.x - pos.x - 22) * k; pos.y += (m.y - pos.y - 22) * k;
+    bee.style.transform = `translate(${pos.x}px,${pos.y + 5 * Math.sin(t / 100)}px)`; requestAnimationFrame(fly);
+  })(last);
+}
+</script>
+</body>
+</html>
