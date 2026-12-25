@@ -8,19 +8,18 @@
 <link rel="icon" href="img/favicon.ico">
 <style>
 @font-face{font-family:Lobster;font-weight:400;font-display:swap;src:url(fonts/lobster-latin-400-normal.woff2)}
-@font-face{font-family:Quicksand;font-weight:500;font-display:swap;src:url(fonts/quicksand-latin-500-normal.woff2)}
-@font-face{font-family:Quicksand;font-weight:700;font-display:swap;src:url(fonts/quicksand-latin-700-normal.woff2)}
+@font-face{font-family:Quicksand;font-weight:400;font-display:swap;src:url(fonts/quicksand-latin-400-normal.woff2)}
 @font-face{font-family:"Nanum Pen Script";font-weight:400;font-display:swap;src:url(fonts/nanum-pen-script-latin-400-normal.woff2)}
 :root{--ink:#291334;--paper:#faf7f5;--pop:cubic-bezier(.3,1.6,.5,1)}
 *{box-sizing:border-box;margin:0}
-html{background:var(--paper);color:var(--ink);font:500 18px/1.5 Quicksand,sans-serif;cursor:url(img/cursor-main.png),auto}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
-a,button{color:inherit;cursor:url(img/cursor-pointer.png),pointer}
+html{background:var(--paper);color:var(--ink);font:400 16px/1.5 Quicksand,sans-serif;font-synthesis:none;cursor:url(img/cursor-main.png),auto}
+body{text-transform:lowercase;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+a,button{color:inherit;text-transform:inherit;cursor:url(img/cursor-pointer.png),pointer}
 :focus-visible{outline:3px solid #e8a93a;outline-offset:6px;border-radius:12px}
-header{display:flex;justify-content:space-between;align-items:center;padding:44px 72px 0}
-header a{text-decoration:none}header nav a{margin-left:34px}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.logo{font:400 38px/1 Lobster,cursive}
-h1{font-weight:500;font-size:clamp(32px,3.4vw,50px);line-height:1.1;letter-spacing:-.01em;padding:34px 72px 0}
+header{display:flex;justify-content:space-between;align-items:center;padding:64px 72px 0}
+header a{text-decoration:none}header nav a{margin-left:32px}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.logo{font:400 36px/40px Lobster,cursive}
+h1{font-weight:400;font-size:48px;line-height:1;padding:28px 72px 0}
 
 /* The cloud. Everything is placed in % of the stage, so it scales as one picture. */
 #cloud{position:relative;width:min(100%,1440px,calc((100dvh - 160px)*2.02));min-width:min(100%,900px);aspect-ratio:1.95;margin:-40px auto 24px;container-type:inline-size}
@@ -36,7 +35,7 @@ h1{font-weight:500;font-size:clamp(32px,3.4vw,50px);line-height:1.1;letter-spaci
 .o.dachi.hot .b{animation:hop .45s ease-out}
 @keyframes hop{40%{transform:translateY(-14%) scale(1.09)}}
 
-.tank{display:block;position:relative}.tank video{display:block;width:100%;aspect-ratio:1.124;clip-path:polygon(99.82% 7.76%,93.86% 78.89%,18.19% 99.83%,5.34% 75.11%,0.42% 6.21%,73.02% 0.43%)}
+.tank{display:block;position:relative}.tank img{position:relative}
 .tank:before{content:"";position:absolute;left:6%;right:3%;bottom:-3%;height:26%;background:radial-gradient(closest-side,#2913344d,#29133400);transform:rotate(-13deg)}
 .phone{display:block;position:relative;aspect-ratio:.5625;border:.5cqw solid var(--ink);border-radius:1.9cqw;overflow:hidden;background:var(--ink)}
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
@@ -46,7 +45,7 @@ h1{font-weight:500;font-size:clamp(32px,3.4vw,50px);line-height:1.1;letter-spaci
 .scr{height:100%;border-radius:.45cqw;background:linear-gradient(100deg,#d98a1c,#f6cf6a);display:flex;align-items:center;gap:7%;overflow:hidden;color:#2b1704;font:400 1.7cqw/.98 "Nanum Pen Script",cursive}
 .cov{height:100%;aspect-ratio:1;background:#5b3a12 url(img/bee.png) center/62% no-repeat;image-rendering:pixelated;flex:none}
 
-#tag{position:absolute;z-index:30;transform:translate(-50%,-100%) scale(.7);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;font-weight:700;font-size:17px;white-space:nowrap;transition:opacity .15s,transform .25s var(--pop)}
+#tag{position:absolute;z-index:30;transform:translate(-50%,-100%) scale(.7);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;font-size:16px;white-space:nowrap;transition:opacity .15s,transform .25s var(--pop)}
 #tag.on{opacity:1;transform:translate(-50%,-100%)}
 
 /* The write-up */
@@ -60,19 +59,19 @@ dialog[open]{animation:open .4s var(--pop)}
 .pic .ad{width:264px;aspect-ratio:.5625}.pic .clip{width:92%;border-radius:22px;padding:4%}.pic .scr{font-size:7.2cqw;border-radius:9px}.pic .clip:before{z-index:0;top:-8%}
 .pic img{max-width:100%;height:auto}.pic .d{width:40%}
 .txt{padding:54px 48px 32px;display:flex;flex-direction:column}
-.txt h2{outline:0;font-weight:700;font-size:34px;line-height:1.15;letter-spacing:-.01em;margin-bottom:16px;padding-right:30px}
+.txt h2{outline:0;font-weight:400;font-size:36px;line-height:1.15;margin-bottom:16px;padding-right:30px}
 .txt p{margin-bottom:14px;max-width:46ch}
-.go{display:inline-block;margin:10px 0 26px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:12px 24px}
+.go{display:inline-block;margin:10px 0 26px;background:var(--ink);color:#fff;text-decoration:none;border-radius:99px;padding:12px 24px}
 .go:hover{background:#46245a}
 .mv{margin-top:auto;display:flex;justify-content:space-between;gap:12px}
-.mv button{white-space:nowrap;background:none;border:0;font:700 17px Quicksand,sans-serif;padding:10px 0}.mv button:hover{text-decoration:underline;text-underline-offset:5px}
+.mv button{white-space:nowrap;background:none;border:0;font:400 16px Quicksand,sans-serif;padding:10px 0}.mv button:hover{text-decoration:underline;text-underline-offset:5px}
 #x{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:50%;background:#2913340f;font:500 26px/1 Quicksand,sans-serif}
 #x:hover{background:#29133422}
 
 #bee{position:fixed;left:0;top:0;width:25px;pointer-events:none;z-index:40;display:none}
 
 @media(max-width:760px){
-  header{padding:24px 22px 0}.logo{font-size:32px}header nav a{margin-left:20px}h1{padding:26px 22px 0}
+  header{padding:24px 22px 0}header nav a{margin-left:20px}h1{padding:24px 22px 0;font-size:34px}
   #cloud{min-width:0;width:100%;aspect-ratio:.66;margin:6px 0 24px}
   .o{left:var(--mx);top:var(--my);width:var(--mw)}
   .phone{border-width:5px;border-radius:20px}.phone i{font-size:4.4cqw}
@@ -95,7 +94,7 @@ dialog[open]{animation:open .4s var(--pop)}
 <script>
 // ---------- the projects: edit the words here ----------
 const A = {
-  tank: '<span class="tank"><video src="img/tank-cut.mp4" poster="img/tank-cut.jpg" autoplay muted loop playsinline></video></span>',
+  tank: '<span class="tank"><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/tank-clear-still.webp"><img src="img/tank-clear.webp" alt=""></picture></span>',
   phone: '<span class="phone"><video src="img/takeout-ad.mp4#t=3.4" poster="img/takeout-ad.jpg" autoplay muted loop playsinline></video></span>',
   card: '<img src="img/card.webp" alt="" width="1140" height="700">',
   clip: '<span class="clip"><span class="scr"><span class="cov"></span><span>flight of the<br>bumblebee<br>rimsky-korsakov</span></span></span>',
@@ -106,7 +105,7 @@ const PROJECTS = [
     text: ['Tiny characters live along the bottom of your screen, one for each friend. When a friend opens YouTube, theirs pulls out a tiny laptop with YouTube on it. When they step away, it falls asleep.',
       'It began as a hackathon project and I kept going. Now they have personalities, outfits and opinions about each other.'],
     link: ['See the code', 'https://github.com/melocule/tomodachi-desktop'] },
-  { id: 'tank', name: 'Ghost fish tank', bg: '#0b2024', pic: '<video class="room" src="img/tank-room.mp4" poster="img/tank-room.jpg" autoplay muted loop playsinline aria-label="A 3D model of the tank turning slowly, with a sea angel and an octopus floating in it"></video>',
+  { id: 'tank', name: 'Ghost fish tank', bg: '#0b2024', pic: '<video class="room" src="img/tank-desk.mp4" poster="img/tank-desk.jpg" autoplay muted loop playsinline aria-label="A 3D model of the tank turning slowly, with a sea angel and an octopus floating in it"></video>',
     text: ['A desk aquarium with nothing in it. A phone hidden in the base reflects off a tilted clear pane, so a sea angel seems to swim inside.',
       'The animals react to your voice, and you can feed them by pretending to sprinkle food over the tank. I’m building the first one out of trash.'] },
   { id: 'card', name: 'Pop-up flower card', bg: '#cbbee5', pic: A.card,
