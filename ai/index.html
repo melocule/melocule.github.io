@@ -36,7 +36,8 @@ h1{font-weight:500;font-size:clamp(32px,3.4vw,50px);line-height:1.1;letter-spaci
 .o.dachi.hot .b{animation:hop .45s ease-out}
 @keyframes hop{40%{transform:translateY(-14%) scale(1.09)}}
 
-.tank{display:block;aspect-ratio:1.64;border:.45cqw solid #fffffff0;border-radius:1.1cqw;outline:1px solid #29133433;background:url(img/tank.jpg) center/cover;box-shadow:0 1.2cqw 2.2cqw #2913342b}
+.tank{display:block;position:relative}.tank video{display:block;width:100%;aspect-ratio:1.124;clip-path:polygon(99.82% 7.76%,93.86% 78.89%,18.19% 99.83%,5.34% 75.11%,0.42% 6.21%,73.02% 0.43%)}
+.tank:before{content:"";position:absolute;left:6%;right:3%;bottom:-3%;height:26%;background:radial-gradient(closest-side,#2913344d,#29133400);transform:rotate(-13deg)}
 .phone{display:block;position:relative;aspect-ratio:.5625;border:.5cqw solid var(--ink);border-radius:1.9cqw;overflow:hidden;background:var(--ink)}
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
 .phone i{position:absolute;left:0;right:0;bottom:14%;background:#f03a24;color:#fff;font:700 italic 1.45cqw/1.8 Quicksand;text-align:center}
@@ -53,9 +54,9 @@ dialog{border:0;padding:0;margin:auto;width:min(1040px,calc(100vw - 40px));max-h
 dialog::backdrop{background:#291334b8}
 dialog[open]{animation:open .4s var(--pop)}
 @keyframes open{from{opacity:0;transform:translateY(24px) scale(.94)}}
-.sheet{display:grid;grid-template-columns:1.05fr 1fr;min-height:500px}
+.sheet>*{min-width:0}.sheet{display:grid;grid-template-columns:1.05fr 1fr;min-height:500px}
 .pic{background:var(--bg);display:flex;align-items:center;justify-content:center;gap:4%;padding:44px;container-type:inline-size;flex-wrap:wrap}
-.pic .tank{width:100%;border-width:6px;border-radius:16px}.pic .phone{width:230px;border-width:7px;border-radius:28px}.pic .phone i{font-size:22px}
+.room{display:block;width:100%;height:auto;border-radius:16px}.pic .phone{width:230px;border-width:7px;border-radius:28px}.pic .phone i{font-size:22px}
 .pic .ad{width:264px;aspect-ratio:.5625}.pic .clip{width:92%;border-radius:22px;padding:4%}.pic .scr{font-size:7.2cqw;border-radius:9px}.pic .clip:before{z-index:0;top:-8%}
 .pic img{max-width:100%;height:auto}.pic .d{width:40%}
 .txt{padding:54px 48px 32px;display:flex;flex-direction:column}
@@ -74,11 +75,11 @@ dialog[open]{animation:open .4s var(--pop)}
   header{padding:24px 22px 0}.logo{font-size:32px}header nav a{margin-left:20px}h1{padding:26px 22px 0}
   #cloud{min-width:0;width:100%;aspect-ratio:.66;margin:6px 0 24px}
   .o{left:var(--mx);top:var(--my);width:var(--mw)}
-  .tank{border-width:4px;border-radius:12px}.phone{border-width:5px;border-radius:20px}.phone i{font-size:4.4cqw}
+  .phone{border-width:5px;border-radius:20px}.phone i{font-size:4.4cqw}
   .clip{border-radius:13px}.scr{font-size:4.6cqw;border-radius:5px}
   @keyframes bob{from{translate:0 -.8cqw}to{translate:0 .8cqw}}
   .sheet{grid-template-columns:1fr;min-height:0}.pic{padding:34px 26px;min-height:250px}.pic .phone{width:150px}.pic .ad{width:220px}.pic .phone i{font-size:15px}
-  .txt{padding:28px 24px 14px}.mv button{font-size:15px}.txt h2{outline:0;font-size:28px}#x{background:#ffffffd9}
+  .txt{padding:28px 24px 14px}.mv button{font-size:14px;white-space:normal;text-align:left}#next{text-align:right}.txt h2{outline:0;font-size:28px}#x{background:#ffffffd9}
 }
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 </style>
@@ -94,7 +95,7 @@ dialog[open]{animation:open .4s var(--pop)}
 <script>
 // ---------- the projects: edit the words here ----------
 const A = {
-  tank: '<span class="tank"></span>',
+  tank: '<span class="tank"><video src="img/tank-cut.mp4" poster="img/tank-cut.jpg" autoplay muted loop playsinline></video></span>',
   phone: '<span class="phone"><video src="img/takeout-ad.mp4#t=3.4" poster="img/takeout-ad.jpg" autoplay muted loop playsinline></video></span>',
   card: '<img src="img/card.webp" alt="" width="1140" height="700">',
   clip: '<span class="clip"><span class="scr"><span class="cov"></span><span>flight of the<br>bumblebee<br>rimsky-korsakov</span></span></span>',
@@ -105,7 +106,7 @@ const PROJECTS = [
     text: ['Tiny characters live along the bottom of your screen, one for each friend. When a friend opens YouTube, theirs pulls out a tiny laptop with YouTube on it. When they step away, it falls asleep.',
       'It began as a hackathon project and I kept going. Now they have personalities, outfits and opinions about each other.'],
     link: ['See the code', 'https://github.com/melocule/tomodachi-desktop'] },
-  { id: 'tank', name: 'Ghost fish tank', bg: '#0b2024', pic: A.tank,
+  { id: 'tank', name: 'Ghost fish tank', bg: '#0b2024', pic: '<video class="room" src="img/tank-room.mp4" poster="img/tank-room.jpg" autoplay muted loop playsinline aria-label="A 3D model of the tank turning slowly, with a sea angel and an octopus floating in it"></video>',
     text: ['A desk aquarium with nothing in it. A phone hidden in the base reflects off a tilted clear pane, so a sea angel seems to swim inside.',
       'The animals react to your voice, and you can feed them by pretending to sprinkle food over the tank. I’m building the first one out of trash.'] },
   { id: 'card', name: 'Pop-up flower card', bg: '#cbbee5', pic: A.card,
@@ -121,7 +122,7 @@ const PROJECTS = [
 ];
 // ---------- where each thing sits: x, y, width, tilt, layer | phone screens: x, y, width ----------
 const CLOUD = [
-  ['tank', A.tank, 33, 34, 31, -3, 2, 14, 27, 72],
+  ['tank', A.tank, 33, 25, 28.5, 0, 2, 17, 25, 62],
   ['card', A.card, 58, 13, 30, 6, 3, 34, 2, 63],
   ['ad', A.phone, 19, 18, 12.6, -8, 3, 5, 3, 27],
   ['tomodachi', A.d('kai'), 41, 12.5, 11.5, 4, 1, 4, 51, 27],
