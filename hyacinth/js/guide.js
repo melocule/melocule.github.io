@@ -1,16 +1,16 @@
 // The first visit: one idea at a time, shown by a ghost hand, then handed over. No words.
-import { $, el, button } from './ui.js';
-import { svg } from './icons.js';
-import { FL } from './shape.js';
-import { TAU, clamp, mix, smooth } from './m.js';
-import { hand } from './hand.js';
-import * as app from './app.js';
-import { A, sc, cam, kit, goStage, setSide, select, setVal, setTool, setColor, startStroke, moveStroke, endStroke, finishStroke, markDemo, fromPetal, fromCard, layerId, paint, poke, tween, turnLeaf, brushById, ctx } from './app.js';
-import { design, setDesign, pushColors, wait, calm } from './state.js';
-import { acts, show, freeUI, parts, disc, sync, closePop, togglePop, paintPart, thumbsSoon } from './studio.js';
-import { defaultLines, linePath, LINE, ORDER } from './lines.js';
-import { remember } from './file.js';
-import { hex, unhsv, hsv, rgb } from './color.js';
+import { $, el, button } from './ui.js?v=62ac8db7';
+import { svg } from './icons.js?v=62ac8db7';
+import { FL } from './shape.js?v=62ac8db7';
+import { TAU, clamp, mix, smooth } from './m.js?v=62ac8db7';
+import { hand } from './hand.js?v=62ac8db7';
+import * as app from './app.js?v=62ac8db7';
+import { A, sc, cam, kit, goStage, setSide, select, setVal, setTool, setColor, startStroke, moveStroke, endStroke, finishStroke, markDemo, fromPetal, fromCard, layerId, paint, poke, tween, turnLeaf, brushById, ctx } from './app.js?v=62ac8db7';
+import { design, setDesign, pushColors, wait, calm } from './state.js?v=62ac8db7';
+import { acts, show, freeUI, parts, disc, sync, closePop, togglePop, paintPart, thumbsSoon } from './studio.js?v=62ac8db7';
+import { defaultLines, linePath, LINE, ORDER } from './lines.js?v=62ac8db7';
+import { remember } from './file.js?v=62ac8db7';
+import { hex, unhsv, hsv, rgb } from './color.js?v=62ac8db7';
 
 const STOP = Symbol('stop'), touch = matchMedia('(any-pointer: coarse)').matches; let h = null, run = null, at = -1, first = false, missing = [];
 const mid = (e, fx = .5, fy = .5) => { const r = (typeof e == 'string' ? $(e) : e).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy]; };
@@ -52,7 +52,7 @@ const SCENES = [
     await s.tap(parts.side2); await setSide(1); await s.rest(1100); await s.tap(parts.side2); await setSide(0); await s.rest(500); h.hide(); } },
   { stage: 'petal', ui: ['stages'], async demo(s, intro) { setVal(0); await s.rest(500); const todo = intro ? [...missing] : ORDER; for (const j of todo) { await s.draw(linePath(j, 16).map(([x, y, p]) => [...fromPetal(x, y), p]), { ms: 430, keep: intro, brush: brushById(LINE.brush), size: LINE.size, opacity: LINE.opacity, color: [0, 0, 0], noMirror: true }); if (intro) missing = missing.filter(q => q != j); } h.hide(); await s.rest(900); if (!intro) await s.undo(); } },
   { stage: 'petal', ui: ['stages', 'ramp'], async demo(s) { const v = A.val; await s.rest(400); await s.pull(curve(k => mid(parts.ramp, .5, mix(1 - v, 0, k) * .86 + .07)), 1000, k => setVal(mix(v, 1, smooth(k)))); for (const [r, w] of [[1.42, .3], [1.27, .22]]) await s.draw(curve(k => [...fromPetal((k - .5) * 2 * w, r - Math.pow((k - .5) * 2, 2) * .09), swell(k)]), { ms: 620, brush: brushById('ink'), size: .075, opacity: 1, color: [1, 1, 1], noMirror: true }); h.hide(); await s.rest(1100); await s.undo(); } },
-  { stage: 'petal', ui: ['stages', 'ramp'], async demo(s) { holdDesign(s); s.after(closePop); const n = A.focus; await s.rest(300); await s.tap(parts.rampP.shade); togglePop('part:shade'); await s.rest(450); const d = document.querySelector('.cpop .disc'), r = d.getBoundingClientRect(), c = hue(app.world && (await import('./state.js')).colorsOf(n).shade), ring = v => { const a = v * TAU - Math.PI / 2, q = r.width / 2 * .9; return [r.left + r.width / 2 + Math.cos(a) * q, r.top + r.height / 2 + Math.sin(a) * q]; }, S = Math.max(c[1], .62), V = clamp(c[2], .45, .7); await s.pull(curve(k => ring(c[0] + .42 * k)), 1700, k => paintPart(hex(unhsv([(c[0] + .42 * smooth(k)) % 1, S, V])), 'shade', [n], 0)); h.hide(); await s.rest(900); } },
+  { stage: 'petal', ui: ['stages', 'ramp'], async demo(s) { holdDesign(s); s.after(closePop); const n = A.focus; await s.rest(300); await s.tap(parts.rampP.shade); togglePop('part:shade'); await s.rest(450); const d = document.querySelector('.cpop .disc'), r = d.getBoundingClientRect(), c = hue(app.world && (await import('./state.js?v=62ac8db7')).colorsOf(n).shade), ring = v => { const a = v * TAU - Math.PI / 2, q = r.width / 2 * .9; return [r.left + r.width / 2 + Math.cos(a) * q, r.top + r.height / 2 + Math.sin(a) * q]; }, S = Math.max(c[1], .62), V = clamp(c[2], .45, .7); await s.pull(curve(k => ring(c[0] + .42 * k)), 1700, k => paintPart(hex(unhsv([(c[0] + .42 * smooth(k)) % 1, S, V])), 'shade', [n], 0)); h.hide(); await s.rest(900); } },
   { stage: 'petal', ui: ['stages', 'ramp', 'under'], async demo(s) { await s.rest(400); if (!A.side) { await s.tap(parts.flip); await setSide(1); } await s.rest(350); setVal(0); for (const j of [-1, 0, 1]) await s.draw(curve(k => [...fromPetal(j * .13 + j * .16 * k * k, .35 + .85 * k), swell(k)], 20), { ms: 480, brush: brushById('ink'), size: .06, opacity: .9, color: [0, 0, 0], noMirror: true }); h.hide(); await s.rest(1200); await s.undo(); } },
   { stage: 'card', ui: ['tr', 'side', 'stages', 'under', 'lens'], async demo(s) {
     await s.rest(500); const was = kit.cur.art.brush, col = A.col; s.after(() => { closePop(); A.col = col; kit.cur.art.brush = was; sync(); }); await s.tap(parts.tools[0]); setTool('brush'); togglePop('brushes'); await s.rest(500); const row = [...document.querySelectorAll('.br')].find(e => e.querySelector('canvas').dataset.b == 'wash'); row?.scrollIntoView({ block: 'center' }); await s.rest(250); if (row) await s.tap(row, .35); closePop(); kit.cur.art.brush = 'wash'; sync(); await s.rest(150);

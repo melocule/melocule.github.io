@@ -1,8 +1,8 @@
 // Everything seen in 3D: camera, light, flowers, card, table, the loose petal sheet, and pressing 3D strokes onto paper.
-import { gl, caps, texture, target, depthTarget, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js';
-import { V, M, Q, DEG, clamp, mix } from './m.js';
-import { R, S, SHEET, MAP, FL, NF, VN, VP, TIP_D, TIP_R, PLACE, mesh, card, Q8 } from './shape.js';
-import { layers, layer, blank, paper, isEmpty, STROKE_GLSL, NOFX, SPEC, undo, layerCopy, changed } from './paint.js';
+import { gl, caps, texture, target, depthTarget, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js?v=62ac8db7';
+import { V, M, Q, DEG, clamp, mix } from './m.js?v=62ac8db7';
+import { R, S, SHEET, MAP, FL, NF, VN, VP, TIP_D, TIP_R, PLACE, mesh, card, Q8 } from './shape.js?v=62ac8db7';
+import { layers, layer, blank, paper, isEmpty, STROKE_GLSL, NOFX, SPEC, undo, layerCopy, changed } from './paint.js?v=62ac8db7';
 
 export const cam = { t: [0, 0, 0], h: 8, fov: 26 * DEG, yaw: 0, pitch: .6, roll: 0, ox: 0, oy: 0 };
 export const look = { bg0: [.862, .823, .925], bg1: [.69, .635, .81], shade: .34, sun: V.norm([-.36, -.26, 1]), ext: 5.6 };
@@ -58,12 +58,12 @@ export function initWorld() {
     void main(){vec2 p=gl_FragCoord.xy/uRes-.5;p.x*=uRes.x/uRes.y;float r=length(p-vec2(-.08,.1));vec3 c=mix(uB0,uB1,smoothstep(.1,1.15,r));c+=(texture(uPaper,vW.xy*.35).g-.5)*.008;
       float s=1.-sunlit(vW,vec3(0.));c=mix(c,c*vec3(.62,.55,.76),s*uShade*1.9);o=vec4(c,1.);}`, ['aQ']);
   P.wall = program(FULL_VS, `out vec4 o;uniform vec3 uB0,uB1;uniform vec2 uRes;void main(){vec2 p=gl_FragCoord.xy/uRes-.5;p.x*=uRes.x/uRes.y;o=vec4(mix(uB0,uB1,smoothstep(.1,1.15,length(p-vec2(-.08,.1)))),1.);}`); // the same light behind the table, so it has no edge
-  P.bake = program(`in vec3 aPos;in vec3 aNor;in vec2 aUV;uniform mat4 uM;uniform float uFlip;uniform vec2 uOff;out vec3 vW,vN;void main(){vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=mat3(uM)*aNor;vec2 u=uFlip>.5?vec2(1.-aUV.x,aUV.y):aUV;gl_Position=vec4(u*2.-1.+uOff,0.,1.);}`,
-    `in vec3 vW,vN;out vec4 o;uniform mat4 uVP;uniform vec3 uEye;uniform sampler2D uL,uDepth;uniform float uSide,uLivePPI,uBias;uniform vec2 uRes;${STROKE_GLSL}
-    void main(){vec4 L=texelFetch(uL,ivec2(gl_FragCoord.xy),0);o=L;vec4 q=uVP*vec4(vW,1.);vec3 c=q.xyz/q.w*.5+.5;if(q.w<=0.||any(lessThan(c.xy,vec2(0.)))||any(greaterThan(c.xy,vec2(1.))))return;
+  P.bake = program(`in vec3 aPos;in vec3 aNor;in vec2 aUV;in vec2 aTag;uniform mat4 uM;uniform float uFlip;uniform vec2 uOff;uniform float uHit[7];out vec3 vW,vN;flat out float vOn;void main(){vOn=mod(floor(uHit[int(aTag.x)]/exp2(aTag.y)),2.);vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=mat3(uM)*aNor;vec2 u=uFlip>.5?vec2(1.-aUV.x,aUV.y):aUV;gl_Position=vec4(u*2.-1.+uOff,0.,1.);}`,
+    `in vec3 vW,vN;flat in float vOn;out vec4 o;uniform mat4 uVP;uniform vec3 uEye;uniform sampler2D uL,uDepth;uniform float uSide,uLivePPI,uBias;uniform vec2 uRes;${STROKE_GLSL}
+    void main(){vec4 L=texelFetch(uL,ivec2(gl_FragCoord.xy),0);o=L;if(vOn<.5)return;vec4 q=uVP*vec4(vW,1.);vec3 c=q.xyz/q.w*.5+.5;if(q.w<=0.||any(lessThan(c.xy,vec2(0.)))||any(greaterThan(c.xy,vec2(1.))))return;
       vec3 e=normalize(uEye-vW);float f=dot(normalize(vN),e)*uSide;if(f<.04)return;
       vec4 b=uVP*vec4(vW+e*uBias,1.);float z=b.z/b.w*.5+.5,vis=0.;ivec2 ip=ivec2(c.xy*uRes);for(int i=0;i<5;i++){ivec2 k=ip+ivec2(i==1?1:i==2?-1:0,i==3?1:i==4?-1:0);vis+=step(z,texelFetch(uDepth,clamp(k,ivec2(0),ivec2(uRes)-1),0).r);}
-      if(vis<.5)return;vec2 s=texture(uS,c.xy).rg*min(1.,vis*.4)*smoothstep(.04,.16,f);o=applyStroke(L,s,c.xy*uRes/uLivePPI);}`, ['aPos', 'aNor', 'aUV']);
+      if(vis<.5)return;vec2 s=texture(uS,c.xy).rg*min(1.,vis*.4)*smoothstep(.03,.1,f);o=applyStroke(L,s,c.xy*uRes/uLivePPI);}`, ['aPos', 'aNor', 'aUV', 'aLoc', 'aTag']);
   P.who = program(`in vec3 aPos;in vec2 aTag;uniform mat4 uVP,uM;uniform float uCard;flat out float vI;void main(){vI=uCard>-.5?200.+uCard:aTag.x*7.+aTag.y;gl_Position=uVP*uM*vec4(aPos,1.);}`, `flat in float vI;out vec4 o;void main(){o=vec4((vI+1.)/255.,gl_FrontFacing?1.:0.,0.,1.);}`, ['aPos', 'aNor', 'aUV', 'aLoc', 'aTag']);
   P.ink = program(FULL_VS, `out vec4 o;uniform sampler2D uS;uniform vec4 uAt;void main(){vec2 p=uAt.xy+gl_FragCoord.xy*uAt.z;float m=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)m=max(m,textureLod(uS,(p+vec2(x,y)*uAt.z*.5)/vec2(textureSize(uS,0)),uAt.w).r);o=vec4(step(.002,m),0.,0.,1.);}`);
   P.sheet = program(`in vec2 aQ;uniform vec4 uBase;uniform vec4 uAx;uniform vec2 uRes;uniform vec4 uMap;out vec2 vP;out vec2 vM;void main(){vec2 q=aQ*.5+.5,l=uMap.xy+q*uMap.zw;vec2 g=(aQ)*uBase.zw;vP=l+g;vM=(vP-uMap.xy);vec2 w=uBase.xy+uAx.xy*vP.x+uAx.zw*vP.y;gl_Position=vec4(w/uRes*2.-1.,0.,1.);gl_Position.y*=-1.;}`,
@@ -184,10 +184,11 @@ function touchedBy(v, stroke, o, [bx, by, bw, bh], m) {
   gl.disable(gl.DEPTH_TEST); P.ink.use({ uS: stroke.buf, uAt: [x0, y0, q, Math.log2(q)] }); drawFull(); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const s = new Set();
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (b[(y * w + x) * 4]) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const k = (Y * w + X) * 4; if (a[k]) s.add((a[k] - 1) * 2 + (a[k + 1] > 127 ? 1 : 0)); } return s;
 }
+const CARD_ON = new Float32Array(7).fill(1); // paint wraps a little way behind a fold (uBias, inches), but only on petals the stroke touched (uHit)
 export function bakeTop(v, stroke, o) {
-  const box = stroke.rect(); if (box[2] <= 0 || box[3] <= 0) return []; const hits = { topF: [], topB: [], topIn: [], topOut: [] }, m = groupM(), put = (id, u) => { const s = SPEC[id], x = clamp(Math.floor(u[0] * s.w) - 3, 0, s.w), y = clamp(Math.floor(u[1] * s.h) - 3, 0, s.h); hits[id].push([x, y, clamp(Math.ceil(u[2] * s.w) + 3, 0, s.w) - x, clamp(Math.ceil(u[3] * s.h) + 3, 0, s.h) - y]); };
+  const box = stroke.rect(); if (box[2] <= 0 || box[3] <= 0) return []; const on = { topF: new Float32Array(7), topB: new Float32Array(7) }, hits = { topF: [], topB: [], topIn: [], topOut: [] }, m = groupM(), put = (id, u) => { const s = SPEC[id], x = clamp(Math.floor(u[0] * s.w) - 3, 0, s.w), y = clamp(Math.floor(u[1] * s.h) - 3, 0, s.h); hits[id].push([x, y, clamp(Math.ceil(u[2] * s.w) + 3, 0, s.w) - x, clamp(Math.ceil(u[3] * s.h) + 3, 0, s.h) - y]); };
   stroke.buf.genMips(); for (const q of touchedBy(v, stroke, o, box, m)) {
-    const i = q >> 1, front = q & 1; if (i < 200) { const u = petalBox()[i]; front ? put('topF', u) : put('topB', [1 - u[2], u[1], 1 - u[0], u[3]]); continue; } if (!front) continue;
+    const i = q >> 1, front = q & 1; if (i < 200) { const u = petalBox()[i]; on[front ? 'topF' : 'topB'][Math.floor(i / 7)] += 2 ** (i % 7); front ? put('topF', u) : put('topB', [1 - u[2], u[1], 1 - u[0], u[3]]); continue; } if (!front) continue;
     const c = i - 200, u = [9, 9, -9, -9]; for (let j = c * 4; j < c * 4 + 4; j++) for (const z of [0, 1]) { u[z] = Math.min(u[z], card.uv[j * 2 + z]); u[z + 2] = Math.max(u[z + 2], card.uv[j * 2 + z]); } put(c < 2 ? 'topIn' : 'topOut', u);
   }
   const done = [];
@@ -195,7 +196,7 @@ export function bakeTop(v, stroke, o) {
     const l0 = hits[id]; if (!l0.length || (stroke.erase && isEmpty(id))) continue; const l = layer(id, true); let e = null, x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
     for (const [x, y, w, h] of l0) { e = undo.save(id, x, y, w, h, e); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h); }
     const t = layerCopy(l, x0, y0, x1 - x0, y1 - y0); into(l); gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, x1 - x0, y1 - y0); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-    P.bake.use({ uM: m, uVP: v.VP, uEye: v.eye, uL: t, uDepth: depthT, uSide: id == 'topB' ? -1 : 1, uFlip: id == 'topB' ? 1 : 0, uRes: [v.w, v.h], uLivePPI: stroke.ppi, uBias: .02, uS: stroke.buf, uPaper: paper, ...stroke.fx });
+    P.bake.use({ uM: m, uVP: v.VP, uEye: v.eye, uL: t, uDepth: depthT, uSide: id == 'topB' ? -1 : 1, uFlip: id == 'topB' ? 1 : 0, uRes: [v.w, v.h], uLivePPI: stroke.ppi, uBias: .08, uHit: on[id] || CARD_ON, uS: stroke.buf, uPaper: paper, ...stroke.fx });
     for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [0, 0]]) { P.bake.use({ uOff: [dx * 1.5 / l.w, dy * 1.5 / l.h] }); if (id == 'topF' || id == 'topB') drawFlowers(); else drawCard(id == 'topIn' ? 0 : 2, 2); } // paint runs a hair past every cut edge, so no pale rim is left
     gl.bindVertexArray(null); gl.disable(gl.SCISSOR_TEST); if (!stroke.erase) l.empty = false; changed(id); done.push(e);
   }

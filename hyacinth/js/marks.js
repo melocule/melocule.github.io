@@ -1,9 +1,9 @@
 // Glue helpers: pale patches, colour-matched dots, stars and the word TAB. They exist only on the printed
 // pages and in the folding steps, never on the picture being painted. Drawn through a canvas-like pen,
 // so paper and screen always agree. Units are inches, y up.
-import { R, S, Q8, FL, PLACE, PAIRS, TIP_D, TIP_R, TAB, DOT, CC, SHEET, mid, cutPts } from './shape.js';
-import { DEG, TAU } from './m.js';
-import { rgb, hex } from './color.js';
+import { R, S, Q8, FL, PLACE, PAIRS, TIP_D, TIP_R, TAB, DOT, CC, SHEET, mid, cutPts } from './shape.js?v=62ac8db7';
+import { DEG, TAU } from './m.js?v=62ac8db7';
+import { rgb, hex } from './color.js?v=62ac8db7';
 
 const INK = '#15101C', STAR = '#B9A3D6', WORD = '#5E5668';
 export const pale = c => hex(rgb(c).map(v => v * .28 + .72));      // the tint that says "glue goes here"

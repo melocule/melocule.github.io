@@ -1,6 +1,6 @@
 // A small PDF writer: a canvas-like pen for shapes, pictures as JPEG, and the finished three-page print.
-import { SHEET } from './shape.js';
-import { rgb } from './color.js';
+import { SHEET } from './shape.js?v=62ac8db7';
+import { rgb } from './color.js?v=62ac8db7';
 
 const N = v => { const s = (+v).toFixed(4); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; }, K = .5522847498;
 export class Pen { // understands the handful of canvas calls the drawings use
