@@ -37,7 +37,7 @@ h1{font-weight:500;font-size:clamp(32px,3.4vw,50px);line-height:1.1;letter-spaci
 @keyframes hop{40%{transform:translateY(-14%) scale(1.09)}}
 
 .tank{display:block;aspect-ratio:1.64;border:.45cqw solid #fffffff0;border-radius:1.1cqw;outline:1px solid #29133433;background:url(img/tank.jpg) center/cover;box-shadow:0 1.2cqw 2.2cqw #2913342b}
-.phone{display:block;position:relative;aspect-ratio:.52;border:.5cqw solid var(--ink);border-radius:1.9cqw;overflow:hidden;background:var(--ink)}
+.phone{display:block;position:relative;aspect-ratio:.5625;border:.5cqw solid var(--ink);border-radius:1.9cqw;overflow:hidden;background:var(--ink)}
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
 .phone i{position:absolute;left:0;right:0;bottom:14%;background:#f03a24;color:#fff;font:700 italic 1.45cqw/1.8 Quicksand;text-align:center}
 .clip{display:block;position:relative;aspect-ratio:2.35;padding:4.2%;border-radius:1.2cqw;background:#1b1620;box-shadow:0 .9cqw 1.7cqw #29133436}
@@ -95,7 +95,7 @@ dialog[open]{animation:open .4s var(--pop)}
 // ---------- the projects: edit the words here ----------
 const A = {
   tank: '<span class="tank"></span>',
-  phone: '<span class="phone"><video src="img/noodles.mp4" autoplay muted loop playsinline></video><i>They are.</i></span>',
+  phone: '<span class="phone"><video src="img/ad.mp4#t=3.4" poster="img/ad.jpg" autoplay muted loop playsinline></video></span>',
   card: '<img src="img/card.webp" alt="" width="1140" height="700">',
   clip: '<span class="clip"><span class="scr"><span class="cov"></span><span>flight of the<br>bumblebee<br>rimsky-korsakov</span></span></span>',
   d: (n) => `<img src="img/${n}.webp" alt="">`,
@@ -115,9 +115,9 @@ const PROJECTS = [
     text: ['A hair clip with a tiny screen that shows the song you’re playing: the album cover, the title and the artist.',
       'Tap the button on the clip, share the song from your phone, and it syncs over Wi-Fi.'],
     link: ['See the code', 'https://github.com/melocule/music-hairclip'] },
-  { id: 'ad', name: 'Takeout ad', bg: '#f7d9c9', pic: '<span class="phone ad"><video src="img/ad.mp4" poster="img/ad.jpg" controls autoplay muted loop playsinline aria-label="The 11-second ad, with the restaurant’s logo and address blurred"></video></span>',
+  { id: 'ad', name: 'Takeout ad', bg: '#f7d9c9', pic: '<span class="phone ad"><video src="img/ad.mp4" poster="img/ad.jpg" controls autoplay muted loop playsinline aria-label="The 11-second ad, with the restaurant’s logo and details blurred"></video></span>',
     text: ['An 11-second practice ad for a new Chinese restaurant in my city. I picked the idea, the script and the style, and AI made the clips.',
-      'The first AI storefront looked great, but it stood on a street corner that doesn’t exist. I caught it, and we rebuilt it from photos of the real building. I blurred the logo and address here because the restaurant hasn’t seen the ad.'] },
+      'The first AI storefront looked great, but it stood on a street corner that doesn’t exist. I caught it, and we rebuilt it from photos of the real building. I blurred the logo and the details here because the restaurant hasn’t seen the ad.'] },
 ];
 // ---------- where each thing sits: x, y, width, tilt, layer | phone screens: x, y, width ----------
 const CLOUD = [
