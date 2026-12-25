@@ -1,11 +1,11 @@
 // The three printed pages: flower fronts, flower backs (mirrored, for the other side of the same sheet), and the card.
-import { S, FL } from './shape.js?v=62ac8db7';
-import { Pen, writePDF, jpeg } from './pdf.js?v=62ac8db7';
-import * as marks from './marks.js?v=62ac8db7';
-import { pageFlowers, pageCard } from './world.js?v=62ac8db7';
-import { design, colorsOf } from './state.js?v=62ac8db7';
-import { rgb } from './color.js?v=62ac8db7';
-import { sc } from './app.js?v=62ac8db7';
+import { S, FL } from './shape.js?v=275c82af';
+import { Pen, writePDF, jpeg } from './pdf.js?v=275c82af';
+import * as marks from './marks.js?v=275c82af';
+import { pageFlowers, pageCard } from './world.js?v=275c82af';
+import { design, colorsOf } from './state.js?v=275c82af';
+import { rgb } from './color.js?v=275c82af';
+import { sc } from './app.js?v=275c82af';
 
 const HAIR = { on: true, color: '#C4B8D6' };
 export const surface = () => ({ paperIn: rgb(design.paperIn), paperOut: rgb(design.paperOut), top: sc.top, map: sc.map, art: sc.art });

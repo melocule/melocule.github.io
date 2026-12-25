@@ -3,7 +3,7 @@ const P = (d, x = '') => `<path d="${d}" ${x}/>`, F = 'fill="currentColor" strok
 const PETAL = 'M12 21.2 6.9 12.6a5.5 5.5 0 1 1 10.2 0z';
 export const ICONS = {
   brush: P('M20.6 3.4c-1.1-1.1-2.8-.8-3.9.3l-7 7.2 3.4 3.4 7.2-7c1.1-1.1 1.4-2.8.3-3.9z') + P('M8.5 12.1c-2 .1-3.4 1.4-3.7 3.4-.2 1.5-.9 2.5-2.2 3 2.7 1.5 7.4 1.4 9-1 .8-1.3.8-2.7.2-3.7z', F),
-  smudge: P('M9.9 13.2V5a2.1 2.1 0 0 1 4.2 0v8.2a2.1 2.1 0 0 1-4.2 0z') + P('M9.9 8.4H7.6a2 2 0 0 0-2 2v1.4M14.1 8.4h2.3a2 2 0 0 1 2 2v1.4') + P('M3 19.2c1.8-1.7 3.6-1.7 5.4 0s3.6 1.7 5.4 0 3.6-1.7 5.4 0l1.8 1'),
+  smudge: P('M15.64 11.33L9.38 21.75A1.98 1.98 0 0 1 5.98 19.71L12.06 9.59M10.33 12.46A1.63 1.63 0 0 1 7.54 10.78L8.68 8.9M8.06 9.91A1.54 1.54 0 0 1 5.42 8.33L6.51 6.52M6.08 7.23A1.32 1.32 0 0 1 3.82 5.87L4.99 3.91C5.81 2.55 6.97 1.81 8.51 1.3M14.37 13.44C15.54 14.05 16.57 14.05 17.57 13.42L18.94 12.5C19.77 11.97 20.15 11.17 20.23 10.19L20.36 7.39C20.41 6.29 19.97 5.31 19.02 4.33'), // a hand with one finger out, pointing down-left at the paint
   erase: P('m13.9 4 6.1 6.1a2 2 0 0 1 0 2.8L13.5 19.5H8.6l-4.5-4.4a2 2 0 0 1 0-2.8L12.5 4a1 1 0 0 1 1.4 0z') + P('m8.3 8.2 7.5 7.5M12 19.5h8.5'),
   layers: P('M12 3.6 21 8.4 12 13.2 3 8.4z') + P('m3 12.4 9 4.8 9-4.8M3 16.2l9 4.8 9-4.8'),
   dropper: P('m12.8 6.2 5 5M15.3 6.7l1.6-1.8a2.4 2.4 0 0 1 3.4 3.4l-1.8 1.6') + P('m14 7.4-8 8c-.5.5-.8 1.1-.9 1.8l-.4 2.3 2.3-.4c.7-.1 1.3-.4 1.8-.9l7.9-7.9'),
@@ -46,4 +46,5 @@ export const ICONS = {
   people: C(9, 8.500, 3.200) + P('M3 19c0-3.300 2.400-5.600 6-5.600s6 2.300 6 5.600M15.500 5.700a3.200 3.200 0 0 1 0 5.700M17.300 13.900c2.300.7 3.700 2.600 3.700 5.100'),
   warn: P('M12 4 21 19.500H3z') + P('M12 10v4.200M12 16.900h.01', 'stroke-width="2.200"'),
 };
-export const svg = (n, s = 24, w = 1.8) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const ROOM = { smudge: 1.17 }; // a finer drawing gets a little more room, at the same line weight
+export const svg = (n, s = 24, w = 1.8, k = ROOM[n] || 1) => `<svg${k > 1 ? ' class="roomy"' : ''} viewBox="0 0 24 24" width="${+(s * k).toFixed(1)}" height="${+(s * k).toFixed(1)}" fill="none" stroke="currentColor" stroke-width="${+(w / k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;

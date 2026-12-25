@@ -1,10 +1,10 @@
 // The print button: a PDF of the person's design with the glue helpers added, then the folding steps.
-import { printPDF, printPictures } from './print.js?v=62ac8db7';
-import { saveFile } from './host.js?v=62ac8db7';
-import { pack, showPicture } from './file.js?v=62ac8db7';
-import { acts } from './studio.js?v=62ac8db7';
-import { finishStroke } from './app.js?v=62ac8db7';
-import { wait } from './state.js?v=62ac8db7';
+import { printPDF, printPictures } from './print.js?v=275c82af';
+import { saveFile } from './host.js?v=275c82af';
+import { pack, showPicture } from './file.js?v=275c82af';
+import { acts } from './studio.js?v=275c82af';
+import { finishStroke } from './app.js?v=275c82af';
+import { wait } from './state.js?v=275c82af';
 export async function print(btn) {
   if (print.busy) return; print.busy = true; btn?.classList.add('wait');
   try { finishStroke(true); await wait(40); const b = await printPDF({ extra: await pack(), rest: () => wait(0) }), r = await saveFile('Hyacinth card to print.pdf', b); if (r == 'blocked') showPicture(...await printPictures()); else if (r == 'saved') acts.steps?.(); }

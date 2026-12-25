@@ -1,8 +1,8 @@
 // Controls. No words: every button is a picture, with a spoken label for screen readers only.
-import { svg } from './icons.js?v=62ac8db7';
-import { clamp, mix, TAU } from './m.js?v=62ac8db7';
-import { hex, rgb, hsv, unhsv, lum } from './color.js?v=62ac8db7';
-import { PETAL_PATH } from './art.js?v=62ac8db7';
+import { svg } from './icons.js?v=275c82af';
+import { clamp, mix, TAU } from './m.js?v=275c82af';
+import { hex, rgb, hsv, unhsv, lum } from './color.js?v=275c82af';
+import { PETAL_PATH } from './art.js?v=275c82af';
 
 export const $ = id => document.getElementById(id);
 export const el = (tag, cls = '', html = '', attrs = {}) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
