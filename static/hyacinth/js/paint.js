@@ -1,8 +1,8 @@
 // Paint engine. A stroke is stamped into its own buffer, shown live through the same maths that later
 // presses it into the layer, so what you see while drawing is exactly what stays.
-import { gl, caps, texture, target, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js';
-import { clamp, mix, rng, TAU } from './m.js';
-import { MAP, S, SHEET } from './shape.js';
+import { gl, caps, texture, target, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js?v=62ac8db7';
+import { clamp, mix, rng, TAU } from './m.js?v=62ac8db7';
+import { MAP, S, SHEET } from './shape.js?v=62ac8db7';
 
 /* ---- layers ---- */
 export const PPI = { petal: 2048 / MAP.h, card: 320, top: 300 };
