@@ -1,8 +1,9 @@
 // Everything seen in 3D: camera, light, flowers, card, table, the loose petal sheet, and pressing 3D strokes onto paper.
-import { gl, caps, texture, target, depthTarget, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js?v=169493f0';
-import { V, M, Q, DEG, clamp, mix } from './m.js?v=169493f0';
-import { R, S, SHEET, MAP, FL, NF, VN, VP, TIP_D, TIP_R, PLACE, mesh, card, Q8 } from './shape.js?v=169493f0';
-import { layers, layer, blank, paper, isEmpty, STROKE_GLSL, NOFX, SPEC, undo, layerCopy, changed } from './paint.js?v=169493f0';
+import { gl, caps, texture, target, depthTarget, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js?v=9fc56524';
+import { V, M, Q, DEG, clamp, mix } from './m.js?v=9fc56524';
+import { R, S, SHEET, MAP, FL, NF, VN, VP, TIP_D, TIP_R, PLACE, mesh, card, Q8 } from './shape.js?v=9fc56524';
+import { sheetTexture, PAPER_GLSL } from './paper.js?v=9fc56524';
+import { layers, layer, blank, paper, isEmpty, STROKE_GLSL, NOFX, SPEC, undo, layerCopy, changed } from './paint.js?v=9fc56524';
 
 export const cam = { t: [0, 0, 0], h: 8, fov: 26 * DEG, yaw: 0, pitch: .6, roll: 0, ox: 0, oy: 0 };
 export const look = { bg0: [.862, .823, .925], bg1: [.69, .635, .81], shade: .34, sun: V.norm([-.36, -.26, 1]), ext: 5.6 };
@@ -29,7 +30,7 @@ export function initWorld() {
     vec2 mapUV(bool f){return ((f?vL:vec2(-vL.x,vL.y))-uMap.xy)/uMap.zw;}`;
   P.flower = program(vs, `in vec3 vW,vN;out vec4 o;${ART}
     uniform sampler2D uTplF,uTplB;uniform float uTplOn,uAlpha,uFlat,uLivePPI,uLit;uniform int uLive;uniform vec4 uLine;uniform float uSel[7];uniform float uDim;
-    ${STROKE_GLSL}${LIGHT}
+    ${STROKE_GLSL}${LIGHT}${PAPER_GLSL}
     void main(){bool f=gl_FrontFacing;vec2 mu=mapUV(f),u=f?vUV:vec2(1.-vUV.x,vUV.y);
       vec4 K=f?texture(uMapF,mu):texture(uMapB,mu);
       if(uLive==(f?1:2))K=applyStroke(K,texture(uS,mu).rg,mu*uMap.zw);
@@ -40,17 +41,17 @@ export function initWorld() {
       vec2 p=vL/${R.toFixed(3)}/(vT.y>5.5?.97:1.)-vec2(0.,${TIP_D.toFixed(6)});float q=length(p),d=p.y>-.38268*q?${TIP_R.toFixed(6)}-q:length(vec2(abs(p.x),p.y)-${TIP_R.toFixed(6)}*vec2(.92388,-.38268)),w=uLine.w,s=uSel[int(vT.x)],e=max(fwidth(d),1e-5); // how far from the cut edge, or from the notch where two petals part. Measured outside any branch: graphics chips leave it undefined inside one
       c=mix(c,uLine.rgb,(1.-smoothstep(w-e,w+e,d))*step(.0001,w));if(s>0.)c=mix(c,vec3(1.),s*(1.-smoothstep(.03,.045,d)));
       if(uFlat>.5){o=vec4(c,1.);return;}
-      vec3 n=normalize(vN)*(f?1.:-1.),z=lit(c,n,vW,.16)*mix(f?.8:.9,1.,smoothstep(.0,.5,length(vL)/${R.toFixed(3)}));c=mix(c,z,uLit);c*=mix(1.,.74,uDim*(1.-s));
+      vec3 n=normalize(vN)*(f?1.:-1.),z=lit(onPaper(c,n,vW,vUV*vec2(${SHEET.w.toFixed(1)},${SHEET.h.toFixed(1)}),uSun),n,vW,.16)*mix(f?.8:.9,1.,smoothstep(.0,.5,length(vL)/${R.toFixed(3)}));c=mix(c,z,uLit);c*=mix(1.,.74,uDim*(1.-s));
       o=vec4(c*uAlpha,uAlpha);}`, ['aPos', 'aNor', 'aUV', 'aLoc', 'aTag']);
   P.card = program(`in vec3 aPos;in vec3 aNor;in vec2 aUV;in float aSide;uniform mat4 uVP,uM;out vec3 vW,vN;out vec2 vUV;flat out float vS;void main(){vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=mat3(uM)*aNor;vUV=aUV;vS=aSide;gl_Position=uVP*w;}`,
     `in vec3 vW,vN;in vec2 vUV;flat in float vS;out vec4 o;uniform sampler2D uIn,uOut,uTopIn,uTopOut,uTplC;uniform vec3 uPapIn,uPapOut;uniform float uTopOn,uAlpha,uFlat,uLivePPI,uArtOn,uTplOn;uniform int uLive;
-    ${STROKE_GLSL}${LIGHT}
+    ${STROKE_GLSL}${LIGHT}${PAPER_GLSL}
     void main(){bool f=gl_FrontFacing;vec3 n=normalize(vN)*(f?1.:-1.);vec3 c=vec3(.985,.98,.965);vec2 doc=vUV*vec2(7.,3.5);
       if(f){bool a=vS<.5;c=a?uPapIn:uPapOut;vec4 K=a?texture(uIn,vUV):texture(uOut,vUV);if(uLive==(a?4:5))K=applyStroke(K,texture(uS,vUV).rg,doc);K*=uArtOn;c=K.rgb+c*(1.-K.a);
         vec4 T=a?texture(uTopIn,vUV):texture(uTopOut,vUV);if(uLive==3)T=applyStroke(T,texelFetch(uS,ivec2(gl_FragCoord.xy),0).rg,gl_FragCoord.xy/uLivePPI);T*=uTopOn;c=T.rgb+c*(1.-T.a);
         if(uTplOn>0.&&a){vec4 t=texture(uTplC,vUV);c=mix(c,t.rgb+c*(1.-t.a),uTplOn);}}
       if(uFlat>.5){o=vec4(c,1.);return;}
-      float g=texture(uPaper,doc*.7).r-.5,e=abs(vUV.x-.5)*7.;c*=1.+g*.018-.075*exp(-e*e*90.);
+      float e=abs(vUV.x-.5)*7.;c=onPaper(c,n,vW,doc,uSun)*(1.-.075*exp(-e*e*90.));
       o=vec4(lit(c,n,vW,.0)*uAlpha,uAlpha);}`, ['aPos', 'aNor', 'aUV', 'aSide']);
   P.depth = program(`in vec3 aPos;uniform mat4 uVP,uM;invariant gl_Position;void main(){vec4 w=uM*vec4(aPos,1.);gl_Position=uVP*w;}`, `out vec4 o;void main(){o=vec4(1.);}`, ['aPos']);
   P.table = program(`in vec2 aQ;uniform mat4 uVP;uniform vec3 uC;out vec3 vW;out vec2 vN2;void main(){vW=vec3(aQ*60.+uC.xy,0.);vec4 p=uVP*vec4(vW,1.);gl_Position=p;}`,
@@ -67,19 +68,19 @@ export function initWorld() {
   P.who = program(`in vec3 aPos;in vec2 aTag;uniform mat4 uVP,uM;uniform float uCard;flat out float vI;void main(){vI=uCard>-.5?200.+uCard:aTag.x*7.+aTag.y;gl_Position=uVP*uM*vec4(aPos,1.);}`, `flat in float vI;out vec4 o;void main(){o=vec4((vI+1.)/255.,gl_FrontFacing?1.:0.,0.,1.);}`, ['aPos', 'aNor', 'aUV', 'aLoc', 'aTag']);
   P.ink = program(FULL_VS, `out vec4 o;uniform sampler2D uS;uniform vec4 uAt;void main(){vec2 p=uAt.xy+gl_FragCoord.xy*uAt.z;float m=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)m=max(m,textureLod(uS,(p+vec2(x,y)*uAt.z*.5)/vec2(textureSize(uS,0)),uAt.w).r);o=vec4(step(.002,m),0.,0.,1.);}`);
   P.sheet = program(`in vec2 aQ;uniform vec4 uBase;uniform vec4 uAx;uniform vec2 uRes;uniform vec4 uMap;out vec2 vP;out vec2 vM;void main(){vec2 q=aQ*.5+.5,l=uMap.xy+q*uMap.zw;vec2 g=(aQ)*uBase.zw;vP=l+g;vM=(vP-uMap.xy);vec2 w=uBase.xy+uAx.xy*vP.x+uAx.zw*vP.y;gl_Position=vec4(w/uRes*2.-1.,0.,1.);gl_Position.y*=-1.;}`,
-    `in vec2 vP,vM;out vec4 o;uniform sampler2D uK;uniform vec4 uMap;uniform int uLive;uniform vec3 uPap,uInkC,uChalk;uniform float uFade,uMirror,uPxl;uniform vec4 uEdge;${STROKE_GLSL}
+    `in vec2 vP,vM;out vec4 o;uniform sampler2D uK;uniform vec4 uMap;uniform int uLive;uniform vec3 uPap,uInkC,uChalk;uniform float uFade,uMirror,uPxl;uniform vec4 uEdge;${STROKE_GLSL}${PAPER_GLSL}
     float sd(vec2 p){p/=${R.toFixed(3)};vec2 q=vec2(abs(p.x),p.y),c=q-vec2(0.,${TIP_D.toFixed(6)});float r=length(c);if(c.y>-.3827*r)return (r-${TIP_R.toFixed(6)})*${R.toFixed(3)};float d=dot(q,vec2(.92388,-.38268));return (q.y<0.?length(q):d)*${R.toFixed(3)};}
     void main(){float d=sd(vP),a=1.-smoothstep(-uPxl,uPxl,d),sh=.30*(1.-smoothstep(-.02,.17,sd(vP+vec2(-.012,.045))))+.16*(1.-smoothstep(-.01,.045,sd(vP+vec2(-.004,.012))));
       vec2 u=vM/uMap.zw;vec4 K=texture(uK,u);if(uLive==1)K=applyStroke(K,texture(uS,u).rg,vM);float v=K.r+.5*(1.-K.a);
-      vec4 g=texture(uPaper,vM*.8);vec3 c=v<.5?mix(uInkC,uPap,v*2.):mix(uPap,uChalk,v*2.-1.);c+=(g.r-.5)*.016+(g.g-.5)*.022;
+      vec4 g=texture(uPaper,vM*.8);vec3 c=v<.5?mix(uInkC,uPap,v*2.):mix(uPap,uChalk,v*2.-1.);c=printedOn(c,vM);c+=(g.r-.5)*.016+(g.g-.5)*.022;
       c=mix(c,uEdge.rgb,uEdge.w*(1.-smoothstep(uPxl*2.,uPxl*4.,-d)));
       c=mix(c,vec3(1.),.35*(1.-smoothstep(0.,uPxl*2.5,-d))*(1.-uEdge.w));if(uMirror>.5)c=mix(c,vec3(.55,.35,.75),.35*(1.-smoothstep(uPxl*.6,uPxl*1.6,abs(vP.x)))*step(.5,fract(vP.y*9.)));
       float A=max(a,sh*(1.-a));o=vec4(mix(vec3(.2,.13,.32)*sh,c,a),A)*uFade;}`, ['aQ']);
   P.page = program(`in vec2 aUV;in vec2 aLoc;in vec2 aTag;uniform vec2 uCen[7];uniform vec3 uGrow;uniform float uBack;out vec2 vUV,vL;flat out vec2 vT;
     void main(){vUV=aUV;vL=aLoc;vT=aTag;const vec2 k=vec2(${SHEET.w.toFixed(1)},${SHEET.h.toFixed(1)});vec2 c=uCen[int(aTag.x)],d=(aUV-c)*k*uGrow.x;d=vec2(d.x*uGrow.y-d.y*uGrow.z,d.x*uGrow.z+d.y*uGrow.y);vec2 p=c+d/k;if(uBack>.5)p.x=1.-p.x;gl_Position=vec4(p*2.-1.,0.,1.);}`,
-    `out vec4 o;uniform float uBack;${ART}void main(){bool f=uBack<.5;vec2 mu=mapUV(f);vec4 K=f?texture(uMapF,mu):texture(uMapB,mu),T=topArt(f);T*=uTopOn;o=vec4(T.rgb+petalArt(K,f)*(1.-T.a),1.);}`, ['aUV', 'aLoc', 'aTag']);
-  P.spread = program(`in vec2 aQ;out vec2 vP;void main(){vP=aQ*3.5;gl_Position=vec4(aQ,0.,1.);}`, `in vec2 vP;out vec4 o;uniform sampler2D uIn,uOut,uTopIn,uTopOut;uniform vec3 uPapIn,uPapOut;uniform float uTopOn,uArtOn;
-    void main(){bool a=vP.y<0.;vec2 u=a?vec2(vP.x/7.+.5,vP.y/3.5+1.):vec2(.5-vP.x/7.,1.-vP.y/3.5);vec3 c=a?uPapIn:uPapOut;vec4 K=(a?texture(uIn,u):texture(uOut,u))*uArtOn;c=K.rgb+c*(1.-K.a);vec4 T=(a?texture(uTopIn,u):texture(uTopOut,u))*uTopOn;o=vec4(T.rgb+c*(1.-T.a),1.);}`, ['aQ']);
+    `out vec4 o;uniform float uBack,uGrainOn;${ART}${PAPER_GLSL}void main(){bool f=uBack<.5;vec2 mu=mapUV(f);vec4 K=f?texture(uMapF,mu):texture(uMapB,mu),T=topArt(f);T*=uTopOn;vec3 c=T.rgb+petalArt(K,f)*(1.-T.a);o=vec4(mix(c,printedOn(c,vUV*vec2(${SHEET.w.toFixed(1)},${SHEET.h.toFixed(1)})),uGrainOn),1.);}`, ['aUV', 'aLoc', 'aTag']);
+  P.spread = program(`in vec2 aQ;out vec2 vP;void main(){vP=aQ*3.5;gl_Position=vec4(aQ,0.,1.);}`, `in vec2 vP;out vec4 o;uniform sampler2D uIn,uOut,uTopIn,uTopOut;uniform vec3 uPapIn,uPapOut;uniform float uTopOn,uArtOn,uGrainOn;${PAPER_GLSL}
+    void main(){bool a=vP.y<0.;vec2 u=a?vec2(vP.x/7.+.5,vP.y/3.5+1.):vec2(.5-vP.x/7.,1.-vP.y/3.5);vec3 c=a?uPapIn:uPapOut;vec4 K=(a?texture(uIn,u):texture(uOut,u))*uArtOn;c=K.rgb+c*(1.-K.a);vec4 T=(a?texture(uTopIn,u):texture(uTopOut,u))*uTopOn;vec3 d=T.rgb+c*(1.-T.a);o=vec4(mix(d,printedOn(d,u*vec2(7.,3.5)),uGrainOn),1.);}`, ['aQ']);
   P.prop = program(`in vec3 aPos;in vec3 aNor;uniform mat4 uVP,uM;out vec3 vW,vN;void main(){vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=mat3(uM)*aNor;gl_Position=uVP*w;}`,
     `in vec3 vW,vN;out vec4 o;uniform vec4 uC;uniform vec3 uEye;uniform float uGloss;${LIGHT}void main(){vec3 n=normalize(vN);if(uGloss<.5&&!gl_FrontFacing)n=-n;vec3 c=lit(uC.rgb,n,vW,.1);if(uGloss>.5){vec3 h=normalize(uSun+normalize(uEye-vW));float s=pow(max(dot(n,h),0.),60.);c=mix(c,vec3(1.),s*.9);c+=vec3(.05,.08,.1)*pow(1.-abs(dot(n,normalize(uEye-vW))),2.);}o=vec4(c*uC.a,uC.a);}`, ['aPos', 'aNor']);
   P.blit = program(FULL_VS, `in vec2 vUv;out vec4 o;uniform sampler2D uT;void main(){o=texture(uT,vUv);}`);
@@ -136,18 +137,18 @@ const lightU = () => ({ uSun: look.sun, uSM: sm, uSh: shadow, uShOn: 1 });
  o: {flowers, card, table, ghost: see-through flowers, live:{mode, stroke}, line:[r,g,b,w], sel:[7], dim, top, map, tpl, flat} */
 export function drawScene(v, o, vpX = 0, vpY = 0, targetFbo = null) {
   sync(); drawShadow(o); const g = groupM(), live = o.live, st = live?.stroke, fx = st ? { ...st.fx, uS: st.buf } : { ...NOFX, uS: blank };
-  gl.bindFramebuffer(gl.FRAMEBUFFER, targetFbo); gl.viewport(vpX, vpY, v.w, v.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(vpX, vpY, v.w, v.h); gl.clearColor(...look.bg1, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, targetFbo); gl.viewport(vpX, vpY, v.w, v.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(vpX, vpY, v.w, v.h); gl.clearColor(...(o.clear ? [0, 0, 0, 0] : [...look.bg1, 1])); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   if (o.table !== 0) { gl.depthMask(false); gl.disable(gl.DEPTH_TEST); P.wall.use({ uB0: o.bg0 || look.bg0, uB1: o.bg1 || look.bg1, uRes: [v.w, v.h] }); drawFull(); P.table.use({ uVP: v.VP, uC: v.cam.t, uB0: o.bg0 || look.bg0, uB1: o.bg1 || look.bg1, uShade: look.shade * (o.shade ?? 1), uRes: [v.w, v.h], uPaper: paper, ...lightU() }); gl.bindVertexArray(P.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); }
   if (o.card > .01 && card.on) {
     if (o.card < .99) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
-    P.card.use({ uVP: v.VP, uM: g, uIn: layer('cardIn'), uOut: layer('cardOut'), uTopIn: layer('topIn'), uTopOut: layer('topOut'), uTplC: tpl?.card || blank, uTplOn: o.tpl || 0, uPapIn: o.paperIn, uPapOut: o.paperOut, uTopOn: o.top ?? 1, uArtOn: o.art ?? 1, uAlpha: o.card, uFlat: o.flat ? 1 : 0, uLive: live?.mode || 0, uLivePPI: st?.ppi || 1, uPaper: paper, ...fx, ...lightU() });
+    P.card.use({ uVP: v.VP, uM: g, uIn: layer('cardIn'), uOut: layer('cardOut'), uTopIn: layer('topIn'), uTopOut: layer('topOut'), uTplC: tpl?.card || blank, uTplOn: o.tpl || 0, uPapIn: o.paperIn, uPapOut: o.paperOut, uTopOn: o.top ?? 1, uArtOn: o.art ?? 1, uAlpha: o.card, uFlat: o.flat ? 1 : 0, uLive: live?.mode || 0, uLivePPI: st?.ppi || 1, uPaper: paper, uGrain: sheetTexture(), ...fx, ...lightU() });
     drawCard(); gl.disable(gl.BLEND);
   }
   if (o.props) drawProps(v);
   if (o.flowers > .01) {
     if (o.flowers < .99) { P.depth.use({ uVP: v.VP, uM: g }); gl.colorMask(false, false, false, false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(.6, 2); drawFlowers(); gl.disable(gl.POLYGON_OFFSET_FILL); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
-    P.flower.use({ uVP: v.VP, uM: g, uMapF: layer('petalF'), uMapB: layer('petalB'), uLut: lut, uTopF: layer('topF'), uTopB: layer('topB'), uTplF: tpl?.front || blank, uTplB: tpl?.back || blank, uTplOn: o.tpl || 0, uMap: [MAP.x0, MAP.y0, MAP.w, MAP.h], uMapOn: o.map ?? 1, uTopOn: o.top ?? 1, uAlpha: o.flowers, uLit: o.flowers < .6 ? .25 : 1, uFlat: o.flat ? 1 : 0, uLive: live?.mode || 0, uLivePPI: st?.ppi || 1, uLine: o.line, uSel: o.sel || new Float32Array(7), uDim: o.dim || 0, uPaper: paper, ...fx, ...lightU() });
+    P.flower.use({ uVP: v.VP, uM: g, uMapF: layer('petalF'), uMapB: layer('petalB'), uLut: lut, uTopF: layer('topF'), uTopB: layer('topB'), uTplF: tpl?.front || blank, uTplB: tpl?.back || blank, uTplOn: o.tpl || 0, uMap: [MAP.x0, MAP.y0, MAP.w, MAP.h], uMapOn: o.map ?? 1, uTopOn: o.top ?? 1, uAlpha: o.flowers, uLit: o.flowers < .6 ? .25 : 1, uFlat: o.flat ? 1 : 0, uLive: live?.mode || 0, uLivePPI: st?.ppi || 1, uLine: o.line, uSel: o.sel || new Float32Array(7), uDim: o.dim || 0, uPaper: paper, uGrain: sheetTexture(), ...fx, ...lightU() });
     drawFlowers(); gl.disable(gl.BLEND);
   }
   gl.bindVertexArray(null); gl.disable(gl.SCISSOR_TEST);
@@ -156,7 +157,7 @@ export function drawScene(v, o, vpX = 0, vpY = 0, targetFbo = null) {
 export function drawSheet(fr, { id, live, fade = 1, mirror = false, paperC = [.855, .835, .81], edge = [0, 0, 0, 0] }) {
   const st = live?.stroke, fx = st ? { ...st.fx, uS: st.buf } : { ...NOFX, uS: blank }, px = 1 / Math.max(1, Math.hypot(...fr.ay));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  P.sheet.use({ uBase: [fr.x, fr.y, .16, .16], uAx: [fr.ax[0], fr.ax[1], fr.ay[0], fr.ay[1]], uRes: [W, H], uMap: [MAP.x0, MAP.y0, MAP.w, MAP.h], uK: layer(id), uLive: live ? 1 : 0, uPap: paperC, uInkC: [.13, .105, .17], uChalk: [1, 1, 1], uFade: fade, uMirror: mirror ? 1 : 0, uPxl: px, uEdge: edge, uPaper: paper, ...fx });
+  P.sheet.use({ uBase: [fr.x, fr.y, .16, .16], uAx: [fr.ax[0], fr.ax[1], fr.ay[0], fr.ay[1]], uRes: [W, H], uMap: [MAP.x0, MAP.y0, MAP.w, MAP.h], uK: layer(id), uLive: live ? 1 : 0, uPap: paperC, uInkC: [.13, .105, .17], uChalk: [1, 1, 1], uFade: fade, uMirror: mirror ? 1 : 0, uPxl: px, uEdge: edge, uPaper: paper, uGrain: sheetTexture(), ...fx });
   gl.bindVertexArray(P.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
 }
 
@@ -210,6 +211,7 @@ export function snapshot(w, h, c, o) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rc); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rd);
   drawScene(makeView(c, w, h), o, 0, 0, f); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, out.fbo); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, out.fbo); const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteRenderbuffer(rc); gl.deleteRenderbuffer(rd); out.free();
+  if (o.clear) for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]; if (a && a < 255) { px[i] = px[i] * 255 / a; px[i + 1] = px[i + 1] * 255 / a; px[i + 2] = px[i + 2] * 255 / a; } }
   return toCanvas(px, w, h);
 }
 export function toCanvas(px, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return c; }
@@ -218,6 +220,6 @@ export function toCanvas(px, w, h) { const c = document.createElement('canvas');
 function flat(w, h, f) { const t = target(w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); f(); gl.bindVertexArray(null); const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); t.free(); return toCanvas(px, w, h); }
 export function pageFlowers(back, o, ppi = 300) { // colour runs a little past the edge so the printed cut line can trim it cleanly
   const cen = new Float32Array(14); FL.forEach((n, i) => { cen[i * 2] = PLACE[n][0] / SHEET.w + .5; cen[i * 2 + 1] = PLACE[n][1] / SHEET.h + .5; });
-  return flat(Math.round(SHEET.w * ppi), Math.round(SHEET.h * ppi), () => { gl.bindVertexArray(fl.page); for (const [k, a] of [[1.03, .03], [1.03, -.03], [1, 0]]) { P.page.use({ uCen: cen, uGrow: [k, Math.cos(a), Math.sin(a)], uBack: back ? 1 : 0, uMapF: layer('petalF'), uMapB: layer('petalB'), uLut: lut, uTopF: layer('topF'), uTopB: layer('topB'), uMap: [MAP.x0, MAP.y0, MAP.w, MAP.h], uMapOn: o.map ?? 1, uTopOn: o.top ?? 1 }); gl.drawElements(gl.TRIANGLES, mesh.IN * NF, gl.UNSIGNED_INT, 0); } });
+  return flat(Math.round(SHEET.w * ppi), Math.round(SHEET.h * ppi), () => { gl.bindVertexArray(fl.page); for (const [k, a] of [[1.03, .03], [1.03, -.03], [1, 0]]) { P.page.use({ uCen: cen, uGrow: [k, Math.cos(a), Math.sin(a)], uBack: back ? 1 : 0, uMapF: layer('petalF'), uMapB: layer('petalB'), uLut: lut, uTopF: layer('topF'), uTopB: layer('topB'), uMap: [MAP.x0, MAP.y0, MAP.w, MAP.h], uMapOn: o.map ?? 1, uTopOn: o.top ?? 1, uGrain: sheetTexture(), uGrainOn: o.grain || 0 }); gl.drawElements(gl.TRIANGLES, mesh.IN * NF, gl.UNSIGNED_INT, 0); } });
 }
-export function pageCard(o, ppi = 300) { return flat(7 * ppi, 7 * ppi, () => { P.spread.use({ uIn: layer('cardIn'), uOut: layer('cardOut'), uTopIn: layer('topIn'), uTopOut: layer('topOut'), uPapIn: o.paperIn, uPapOut: o.paperOut, uTopOn: o.top ?? 1, uArtOn: o.art ?? 1 }); gl.bindVertexArray(P.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); }
+export function pageCard(o, ppi = 300) { return flat(7 * ppi, 7 * ppi, () => { P.spread.use({ uIn: layer('cardIn'), uOut: layer('cardOut'), uTopIn: layer('topIn'), uTopOut: layer('topOut'), uPapIn: o.paperIn, uPapOut: o.paperOut, uTopOn: o.top ?? 1, uArtOn: o.art ?? 1, uGrain: sheetTexture(), uGrainOn: o.grain || 0 }); gl.bindVertexArray(P.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); }

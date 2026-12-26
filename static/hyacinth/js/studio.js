@@ -1,15 +1,15 @@
 // The controls around the picture, and what each one does.
-import { $, el, button, drag, press, Disc, vslider, hslider, bouquetSVG, petalSVG, SPOTS, onDark } from './ui.js?v=169493f0';
-import { svg } from './icons.js?v=169493f0';
-import { PETAL_PATH, LINES } from './art.js?v=169493f0';
-import { FL, MAP, R } from './shape.js?v=169493f0';
-import { clamp, mix, rng, TAU, DEG } from './m.js?v=169493f0';
-import * as app from './app.js?v=169493f0';
-import { A, sc, kit, cv, goStage, setSide, setTool, setColor, setVal, select, setFocus, reframe, poke, cams, fitCam, sceneOpts, paint, world, extras, STAGES, brushNow, brushById, ctx, inches, sizeS, opac } from './app.js?v=169493f0';
-import { design, colorsOf, KEY, isAuto, pushColors, history, record, beginChange, endChange, undoStep, redoStep, PALETTES, tween } from './state.js?v=169493f0';
-import { GROUPS, ERASERS } from './brushes.js?v=169493f0';
-import { pen } from './input.js?v=169493f0';
-import { hex, rgb, hsv, unhsv, lab, unlab } from './color.js?v=169493f0';
+import { $, el, button, drag, press, Disc, vslider, hslider, bouquetSVG, petalSVG, SPOTS, onDark } from './ui.js?v=9fc56524';
+import { svg } from './icons.js?v=9fc56524';
+import { PETAL_PATH, LINES } from './art.js?v=9fc56524';
+import { FL, MAP, R } from './shape.js?v=9fc56524';
+import { clamp, mix, rng, TAU, DEG } from './m.js?v=9fc56524';
+import * as app from './app.js?v=9fc56524';
+import { A, sc, kit, cv, goStage, setSide, setTool, setColor, setVal, select, setFocus, reframe, poke, cams, fitCam, sceneOpts, paint, world, extras, STAGES, brushNow, brushById, ctx, inches, sizeS, opac } from './app.js?v=9fc56524';
+import { design, colorsOf, KEY, isAuto, pushColors, history, record, beginChange, endChange, undoStep, redoStep, PALETTES, tween } from './state.js?v=9fc56524';
+import { GROUPS, ERASERS } from './brushes.js?v=9fc56524';
+import { pen } from './input.js?v=9fc56524';
+import { hex, rgb, hsv, unhsv, lab, unlab } from './color.js?v=9fc56524';
 
 const ui = $('ui'), over = $('over');
 export const acts = {};                                            // filled in by the file, print, share and guide modules
@@ -64,7 +64,7 @@ export function build() {
   /* lens: the finished card, always in the corner while painting flat */
   const lens = el('div', '', '<canvas></canvas>', { id: 'lens', role: 'button', tabindex: 0, 'aria-label': 'See the whole card' }); parts.lens = lens; lens.addEventListener('pointerdown', e => { let m = 0, x = e.clientX, y = e.clientY; drag(e, v => { const dx = v.clientX - x, dy = v.clientY - y; m += Math.abs(dx) + Math.abs(dy); x = v.clientX; y = v.clientY; if (lens.classList.contains('big')) { lensCam.yaw -= dx * .008; lensCam.pitch = clamp(lensCam.pitch - dy * .006, .02, 1.45); poke(); } }, () => { if (m < 8) { lens.classList.toggle('big'); const s = performance.now(), f = () => { poke(); if (performance.now() - s < 600) requestAnimationFrame(f); }; f(); } }); });
   /* finish */
-  const fin = el('div'); fin.id = 'finish'; const big = (i, b, l, f) => { const x = el('button', '', svg(i, 48, 1.6) + (b ? `<span class="badge">${svg(b, 21, 2.4)}</span>` : ''), { type: 'button', 'aria-label': l }); x.addEventListener('click', () => f(x)); return x; }; parts.fin = { save: big('save', '', 'Save this card as a file', x => acts.save?.(x)), print: big('print', '', 'Save the pages to print', x => acts.print?.(x)), send: big('send', '', 'Send as a link', x => acts.share?.(x)) }; parts.fin.save.dataset.key = '⌘S'; parts.fin.print.dataset.key = '⌘P'; const both = el('div', 'both'), how = button('cut', 'How to cut, fold and glue it', () => acts.steps?.(), 'badge'); both.append(parts.fin.print, how); fin.append(parts.fin.save, both, parts.fin.send);
+  const fin = el('div'); fin.id = 'finish'; const big = (i, b, l, f) => { const x = el('button', '', svg(i, 48, 1.6) + (b ? `<span class="badge">${svg(b, 21, 2.4)}</span>` : ''), { type: 'button', 'aria-label': l }); x.addEventListener('click', () => f(x)); return x; }; parts.fin = { save: big('save', '', 'Save this card as a file', x => acts.save?.(x)), print: big('print', '', 'Save the pages to print', x => acts.print?.(x)), send: big('loop', '', 'Make a moving picture to send', x => acts.film?.(x)) }; parts.fin.save.dataset.key = '⌘S'; parts.fin.print.dataset.key = '⌘P'; const both = el('div', 'both'), how = button('cut', 'How to cut, fold and glue it', () => acts.steps?.(), 'badge'); both.append(parts.fin.print, how); fin.append(parts.fin.save, both, parts.fin.send);
   const ring = el('div', 'off'); ring.id = 'ring'; over.append(ring); const loupe = el('div', 'off'); loupe.id = 'loupe'; over.append(loupe);
   ui.append(tl, tr, side, st, under, ramp, col, lens, fin, go, skip); show([]);
   hooks(); thumbs(); history.on(); onKeys(); extras.push(drawLens);

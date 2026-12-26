@@ -1,12 +1,12 @@
 // Brushes people bring along: Photoshop .abr (old and new), Procreate .brush / .brushset, or any picture used as a tip.
-import { BASE } from './brushes.js?v=169493f0';
-import { addTip, tips } from './paint.js?v=169493f0';
-import { kit, ctx, A, setTool } from './app.js?v=169493f0';
-import { acts, closePop, togglePop, popKind } from './studio.js?v=169493f0';
-import { recall, remember } from './file.js?v=169493f0';
-import { unzip } from './zip.js?v=169493f0';
-import { pen } from './input.js?v=169493f0';
-import { clamp } from './m.js?v=169493f0';
+import { BASE } from './brushes.js?v=9fc56524';
+import { addTip, tips } from './paint.js?v=9fc56524';
+import { kit, ctx, A, setTool } from './app.js?v=9fc56524';
+import { acts, closePop, togglePop, popKind } from './studio.js?v=9fc56524';
+import { recall, remember } from './file.js?v=9fc56524';
+import { unzip } from './zip.js?v=9fc56524';
+import { pen } from './input.js?v=9fc56524';
+import { clamp } from './m.js?v=9fc56524';
 
 /* ---- reading Photoshop's file ---- */
 class In { // big-endian reader

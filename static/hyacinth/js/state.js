@@ -1,9 +1,9 @@
 // The design itself (colours and switches), undo history, and small animation helpers.
-import { FL } from './shape.js?v=169493f0';
-import { rgb, hex, shadeOf, lightOf, backOf, ramp } from './color.js?v=169493f0';
-import { setLut } from './world.js?v=169493f0';
-import { undo as tiles } from './paint.js?v=169493f0';
-import { smooth, mix } from './m.js?v=169493f0';
+import { FL } from './shape.js?v=9fc56524';
+import { rgb, hex, shadeOf, lightOf, backOf, ramp } from './color.js?v=9fc56524';
+import { setLut } from './world.js?v=9fc56524';
+import { undo as tiles } from './paint.js?v=9fc56524';
+import { smooth, mix } from './m.js?v=9fc56524';
 
 export const HYACINTH = ['#6A74C8', '#F6AE8B', '#E2568E', '#9DB1E8', '#A05A92', '#F5A3C3', '#F8ECA8'];
 export const PALETTES = [
