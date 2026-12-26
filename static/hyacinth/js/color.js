@@ -1,5 +1,5 @@
 // Colour: conversions, and the companion shades picked for every petal colour.
-import { clamp, mix } from './m.js?v=275c82af';
+import { clamp, mix } from './m.js?v=169493f0';
 export const hex = c => '#' + c.map(v => Math.round(clamp(v) * 255).toString(16).padStart(2, '0')).join('');
 export const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const lum = c => .299 * c[0] + .587 * c[1] + .114 * c[2];
