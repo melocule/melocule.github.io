@@ -37,12 +37,34 @@ h1{font-weight:400;font-size:48px;line-height:1;padding:28px 72px 0}
 
 .tank{display:block;position:relative}.tank img{position:relative}
 .tank:before{content:"";position:absolute;left:6%;right:3%;bottom:-3%;height:26%;background:radial-gradient(closest-side,#2913344d,#29133400);transform:rotate(-13deg)}
+.card{display:block;width:100%;filter:drop-shadow(0 .5cqw .8cqw #29133426)}
 .phone{display:block;position:relative;aspect-ratio:.5625;border:.5cqw solid var(--ink);border-radius:1.9cqw;overflow:hidden;background:var(--ink)}
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
+/* TikTok's ad interface over the video. In the write-up it clears on hover so the player controls can be used. */
+.tt{position:absolute;inset:0;container-type:size;pointer-events:none;color:#fff;font-family:Quicksand,sans-serif;text-align:left;transition:opacity .2s;background:linear-gradient(#0000004d,#0000 16%,#0000 58%,#000000a6)}
+.ad:hover .tt,.ad:focus-within .tt{opacity:0}
+.tt>*{position:absolute}.tt svg{display:block;width:100%;fill:#fff;filter:drop-shadow(0 .4cqw .8cqw #0006)}
+.tt-top{top:5cqw;left:0;right:0;display:flex;justify-content:center;gap:6cqw;font-size:5.6cqw;line-height:1.5}
+.tt-top span{opacity:.7}.tt-top span:last-child{opacity:1;border-bottom:.8cqw solid #fff}
+.tt-side{right:4cqw;bottom:31cqw;width:10.5cqw;display:grid;gap:6cqw}
+.tt-who{position:relative;display:block;aspect-ratio:1;border-radius:50%;border:.7cqw solid #fff;background:linear-gradient(135deg,#f6cf6a,#d9562c);margin-bottom:2cqw}
+.tt-who svg{position:absolute;left:25%;bottom:-28%;width:50%;padding:.9cqw;border-radius:50%;background:#fe2c55;filter:none}
+.tt-info{left:5cqw;right:20cqw;bottom:21cqw;font-size:5.2cqw;line-height:1.3;text-shadow:0 .3cqw 1cqw #0009}
+.tt-info>span{display:block}.tt-info .tt-name{width:max-content;font-size:5.8cqw;filter:blur(1.3cqw);margin-bottom:1cqw}
+.tt-info .tt-paid{width:max-content;margin-top:2cqw;padding:.4cqw 2cqw;border-radius:1cqw;background:#ffffff38;font-size:4.4cqw}
+.tt-cta{left:5cqw;right:5cqw;bottom:6cqw;padding:2.2cqw 4cqw;border-radius:2cqw;background:#fe2c55;font-size:5.6cqw;line-height:1.4;text-align:center}
 .phone i{position:absolute;left:0;right:0;bottom:14%;background:#f03a24;color:#fff;font:700 italic 1.45cqw/1.8 Quicksand;text-align:center}
-.clip{display:block;position:relative;aspect-ratio:2.35;padding:4.2%;border-radius:1.2cqw;background:#1b1620;box-shadow:0 .9cqw 1.7cqw #29133436}
-.clip:before{content:"";position:absolute;left:12%;right:12%;top:-9%;height:15%;border-radius:9cqw;background:linear-gradient(#f4f2f6,#a9a4b1);z-index:-1}
-.scr{height:100%;border-radius:.45cqw;background:linear-gradient(100deg,#d98a1c,#f6cf6a);display:flex;align-items:center;gap:7%;overflow:hidden;color:#2b1704;font:400 1.7cqw/.98 "Nanum Pen Script",cursive}
+/* The hair clip is a small 3D object: stacked layers for the case, the screen in front, the metal clip behind. */
+.clip{display:block;position:relative;aspect-ratio:2.35;container-type:inline-size;perspective:280cqw}
+.turn{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-28deg);animation:spin 9s ease-in-out infinite}
+@keyframes spin{0%{transform:rotateY(-14deg)}35%{transform:rotateY(14deg)}50%{transform:rotateY(160deg)}84%{transform:rotateY(202deg)}100%{transform:rotateY(346deg)}}
+.turn>*{position:absolute;inset:0;border-radius:6cqw}
+.turn i{background:#3a3142;transform:translateZ(calc(var(--n)*.7cqw))}
+.turn i:first-child{background:#1b1620}.turn i:nth-child(4){box-shadow:0 4cqw 8cqw #29133436}
+.face{padding:4.2cqw;background:#1b1620;transform:translateZ(2.6cqw);backface-visibility:hidden}
+.turn svg{width:100%;height:100%;overflow:visible;transform:rotateY(180deg) translateZ(3cqw)}
+.turn svg.jaw{transform:rotateY(180deg) translateZ(8cqw) rotateY(-4deg)}
+.scr{height:100%;border-radius:2.2cqw;background:linear-gradient(100deg,#d98a1c,#f6cf6a);display:flex;align-items:center;gap:7%;overflow:hidden;color:#2b1704;font:400 8cqw/.98 "Nanum Pen Script",cursive}
 .cov{height:100%;aspect-ratio:1;background:#5b3a12 url(img/bee.png) center/62% no-repeat;image-rendering:pixelated;flex:none}
 
 #tag{position:absolute;z-index:30;transform:translate(-50%,-100%) scale(.7);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;font-size:16px;white-space:nowrap;transition:opacity .15s,transform .25s var(--pop)}
@@ -56,7 +78,7 @@ dialog[open]{animation:open .4s var(--pop)}
 .sheet>*{min-width:0}.sheet{display:grid;grid-template-columns:1.05fr 1fr;min-height:500px}
 .pic{background:var(--bg);display:flex;align-items:center;justify-content:center;gap:4%;padding:44px;container-type:inline-size;flex-wrap:wrap}
 .room{display:block;width:100%;height:auto;border-radius:16px}.pic .phone{width:230px;border-width:7px;border-radius:28px}.pic .phone i{font-size:22px}
-.pic .ad{width:264px;aspect-ratio:.5625}.pic .clip{width:92%;border-radius:22px;padding:4%}.pic .scr{font-size:7.2cqw;border-radius:9px}.pic .clip:before{z-index:0;top:-8%}
+.pic .ad{width:264px;aspect-ratio:.5625}.pic .clip{width:84%}
 .pic img{max-width:100%;height:auto}.pic .d{width:40%}
 .txt{padding:54px 48px 32px;display:flex;flex-direction:column}
 .txt h2{outline:0;font-weight:400;font-size:36px;line-height:1.15;margin-bottom:16px;padding-right:30px}
@@ -75,7 +97,6 @@ dialog[open]{animation:open .4s var(--pop)}
   #cloud{min-width:0;width:100%;aspect-ratio:.66;margin:6px 0 24px}
   .o{left:var(--mx);top:var(--my);width:var(--mw)}
   .phone{border-width:5px;border-radius:20px}.phone i{font-size:4.4cqw}
-  .clip{border-radius:13px}.scr{font-size:4.6cqw;border-radius:5px}
   @keyframes bob{from{translate:0 -.8cqw}to{translate:0 .8cqw}}
   .sheet{grid-template-columns:1fr;min-height:0}.pic{padding:34px 26px;min-height:250px}.pic .phone{width:150px}.pic .ad{width:220px}.pic .phone i{font-size:15px}
   .txt{padding:28px 24px 14px}.mv button{font-size:14px;white-space:normal;text-align:left}#next{text-align:right}.txt h2{outline:0;font-size:28px}#x{background:#ffffffd9}
@@ -93,11 +114,25 @@ dialog[open]{animation:open .4s var(--pop)}
 <img id="bee" src="img/bee.png" alt="">
 <script>
 // ---------- the projects: edit the words here ----------
+const tiktok = (name, line, cta) => '<span class="tt" aria-hidden="true"><span class="tt-top"><span>Following</span><span>For You</span></span>'
+  + '<span class="tt-side"><span class="tt-who"><svg viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg></span>'
+  + '<svg viewBox="0 0 24 24"><path d="M12 21.5C5 16.5 1.5 13 1.5 8.4 1.5 5.2 4 3 6.8 3 9 3 10.9 4.1 12 6c1.100-1.900 3-3 5.200-3 2.800 0 5.300 2.200 5.300 5.400 0 4.600-3.500 8.100-10.500 13.100z"/></svg>'
+  + '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.500C6 2.500 1.500 6.300 1.500 11.200S6 19.800 11.500 19.900V23c5.500-2.500 11-6.500 11-11.800C22.500 6.300 18 2.500 12 2.500zM7 9.800a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm5 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm5 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z"/></svg>'
+  + '<svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v18l-8-5.500L4 22V4a2 2 0 0 1 2-2z"/></svg>'
+  + '<svg viewBox="0 0 24 24"><path d="M13.500 3 23 11.500 13.500 20v-5C7.500 15 4 16.800 1 21 1.500 13.500 6 8.500 13.500 8z"/></svg></span>'
+  + '<span class="tt-info"><span class="tt-name">' + name + '</span><span>' + line + '</span><span class="tt-paid">Sponsored</span></span>'
+  + '<span class="tt-cta">' + cta + '</span></span>';
+const NOODLES = tiktok('Restaurant name', 'Noodle night? We’re around the corner.', 'Get directions');
+const LAWYER = tiktok('Lawyer name', 'Store frozen overnight? Do this first.', 'Send message');
 const A = {
   tank: '<span class="tank"><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/tank-clear-still.webp"><img src="img/tank-clear.webp" alt=""></picture></span>',
-  phone: '<span class="phone"><video src="img/takeout-ad.mp4#t=3.4" poster="img/takeout-ad.jpg" autoplay muted loop playsinline></video></span>',
-  card: '<img src="img/card.webp" alt="" width="1140" height="700">',
-  clip: '<span class="clip"><span class="scr"><span class="cov"></span><span>flight of the<br>bumblebee<br>rimsky-korsakov</span></span></span>',
+  phone: '<span class="phone"><video src="img/takeout-ad.mp4#t=3.4" poster="img/takeout-ad.jpg" autoplay muted loop playsinline></video>' + NOODLES + '</span>',
+  phone2: '<span class="phone"><video src="img/lawyer-ad.mp4" poster="img/lawyer-ad.jpg" autoplay muted loop playsinline></video>' + LAWYER + '</span>',
+  card: '<picture class="card"><source media="(prefers-reduced-motion:reduce)" srcset="img/card-loop-still.webp"><img src="img/card-loop.webp" alt="" width="580" height="580"></picture>',
+  clip: '<span class="clip"><span class="turn">' + [-3,-2,-1,0,1,2,3].map((n) => `<i style="--n:${n}"></i>`).join('')
+    + '<svg viewBox="0 0 235 100" aria-hidden="true"><path d="M22 50Q24 37 42 36L178 28H238Q250 28 250 40V60Q250 72 238 72H178L42 64Q24 63 22 50Z" fill="#8f8998"/><path d="M46 40L178 33H236" fill="none" stroke="#c9c5d0" stroke-width="3" stroke-linecap="round"/></svg>'
+    + '<svg class="jaw" viewBox="0 0 235 100" aria-hidden="true"><path d="M16 50Q18 41 36 40L172 33Q182 32 188 27H236Q250 27 250 41V59Q250 73 236 73H188Q182 68 172 67L36 60Q18 59 16 50Z" fill="#d5d1db" stroke="#a9a4b1" stroke-width="1.5"/><path d="M38 44L172 37Q184 36 190 31H236" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="62" y="46" width="88" height="8" rx="4" fill="#6f6878"/><path d="M176 30V70M182 28V72M188 26V74" stroke="#8f8998" stroke-width="3.5" stroke-linecap="round"/><path d="M212 38V62M221 38V62M230 38V62" stroke="#a9a4b1" stroke-width="3" stroke-linecap="round"/></svg>'
+    + '<span class="face"><span class="scr"><span class="cov"></span><span>flight of the<br>bumblebee<br>rimsky-korsakov</span></span></span></span></span>',
   d: (n) => `<img src="img/${n}.webp" alt="">`,
 };
 const PROJECTS = [
@@ -108,22 +143,27 @@ const PROJECTS = [
   { id: 'tank', name: 'Ghost fish tank', bg: '#0b2024', pic: '<video class="room" src="img/tank-desk.mp4" poster="img/tank-desk.jpg" autoplay muted loop playsinline aria-label="A 3D model of the tank turning slowly, with a sea angel and an octopus floating in it"></video>',
     text: ['A desk aquarium with nothing in it. A phone hidden in the base reflects off a tilted clear pane, so a sea angel seems to swim inside.',
       'The animals react to your voice, and you can feed them by pretending to sprinkle food over the tank. I’m building the first one out of trash.'] },
-  { id: 'card', name: 'Pop-up flower card', bg: '#cbbee5', pic: A.card,
-    text: ['A bouquet you draw on, print and cut out. It folds flat into a card, then opens into seven flowers that spread past the edges.',
-      'It comes as layered files for Photoshop and Procreate, with a 3D guide that shows every fold.'] },
+  { id: 'card', name: 'Floral card designer', bg: '#cbbee5', pic: A.card,
+    text: ['Design software for making your own pop-up flower card, and it’s live. Paint the petals and both covers with a pen or a finger, and watch your drawing show up on the 3D card. It even takes your Photoshop and Procreate brushes.',
+      'When you’re done, print it and follow the 3D folding steps to make the real thing, or send the card as a looping animation like this one.'],
+    link: ['Make a card', 'https://melocule.github.io/hyacinth/'] },
   { id: 'clip', name: 'Music hair clip', bg: '#f6dfe4', pic: A.clip,
     text: ['A hair clip with a tiny screen that shows the song you’re playing: the album cover, the title and the artist.',
       'Tap the button on the clip, share the song from your phone, and it syncs over Wi-Fi.'],
     link: ['See the code', 'https://github.com/melocule/music-hairclip'] },
-  { id: 'ad', name: 'Takeout ad', bg: '#f7d9c9', pic: '<span class="phone ad"><video src="img/takeout-ad.mp4" poster="img/takeout-ad.jpg" controls autoplay muted loop playsinline aria-label="The 11-second ad, with the restaurant’s logo and details blurred"></video></span>',
+  { id: 'ad', name: 'Takeout ad', bg: '#f7d9c9', pic: '<span class="phone ad"><video src="img/takeout-ad.mp4" poster="img/takeout-ad.jpg" controls autoplay muted loop playsinline aria-label="The 11-second ad, with the restaurant’s logo and details blurred"></video>' + NOODLES + '</span>',
     text: ['An 11-second practice ad for a new Chinese restaurant in my city. I picked the idea, the script and the style, and AI made the clips.',
       'The first AI storefront looked great, but it stood on a street corner that doesn’t exist. I caught it, and we rebuilt it from photos of the real building. I blurred the logo and the details here because the restaurant hasn’t seen the ad.'] },
+  { id: 'lawyer', name: 'Lawyer ad', bg: '#c9d3ee', pic: '<span class="phone ad"><video src="img/lawyer-ad.mp4" poster="img/lawyer-ad.jpg" controls autoplay muted loop playsinline aria-label="The 25-second ad in Chinese, with the lawyer’s face, name and contact details blurred"></video>' + LAWYER + '</span>',
+    text: ['A 25-second ad in Chinese for a US lawyer. He helps online sellers in China whose store money gets frozen by a US court order. It opens on the moment they dread: over $40,000 turning into $0 at 3 a.m. Then it calms down and gives them three things to do.',
+      'AI made a first batch of 20 ads, and I directed this one from there: a faster hook, a better voice, more panic in “where’s my money?!” I blurred his face, name and contact details for privacy.'] },
 ];
 // ---------- where each thing sits: x, y, width, tilt, layer | phone screens: x, y, width ----------
 const CLOUD = [
   ['tank', A.tank, 33, 25, 28.5, 0, 2, 17, 25, 62],
-  ['card', A.card, 58, 13, 30, 6, 3, 34, 2, 63],
+  ['card', A.card, 59.5, 2, 29, 6, 3, 31, -5, 66],
   ['ad', A.phone, 19, 18, 12.6, -8, 3, 5, 3, 27],
+  ['lawyer', A.phone2, 6.5, 24, 12.6, -15, 2, 74, 28, 23],
   ['tomodachi', A.d('kai'), 41, 12.5, 11.5, 4, 1, 4, 51, 27],
   ['tomodachi', A.d('juno'), 32, 67, 12.5, -3, 5, 31, 58, 30],
   ['tomodachi', A.d('melody'), 45, 70, 11.5, 3, 4, 63, 50.5, 28],
