@@ -1,15 +1,15 @@
 // The controls around the picture, and what each one does.
-import { $, el, button, drag, press, Disc, vslider, hslider, bouquetSVG, petalSVG, SPOTS, onDark } from './ui.js?v=275c82af';
-import { svg } from './icons.js?v=275c82af';
-import { PETAL_PATH, LINES } from './art.js?v=275c82af';
-import { FL, MAP, R } from './shape.js?v=275c82af';
-import { clamp, mix, rng, TAU, DEG } from './m.js?v=275c82af';
-import * as app from './app.js?v=275c82af';
-import { A, sc, kit, cv, goStage, setSide, setTool, setColor, setVal, select, setFocus, reframe, poke, cams, fitCam, sceneOpts, paint, world, extras, STAGES, brushNow, brushById, ctx, inches, sizeS, opac } from './app.js?v=275c82af';
-import { design, colorsOf, KEY, isAuto, pushColors, history, record, beginChange, endChange, undoStep, redoStep, PALETTES, tween } from './state.js?v=275c82af';
-import { GROUPS, ERASERS } from './brushes.js?v=275c82af';
-import { pen } from './input.js?v=275c82af';
-import { hex, rgb, hsv, unhsv, lab, unlab } from './color.js?v=275c82af';
+import { $, el, button, drag, press, Disc, vslider, hslider, bouquetSVG, petalSVG, SPOTS, onDark } from './ui.js?v=169493f0';
+import { svg } from './icons.js?v=169493f0';
+import { PETAL_PATH, LINES } from './art.js?v=169493f0';
+import { FL, MAP, R } from './shape.js?v=169493f0';
+import { clamp, mix, rng, TAU, DEG } from './m.js?v=169493f0';
+import * as app from './app.js?v=169493f0';
+import { A, sc, kit, cv, goStage, setSide, setTool, setColor, setVal, select, setFocus, reframe, poke, cams, fitCam, sceneOpts, paint, world, extras, STAGES, brushNow, brushById, ctx, inches, sizeS, opac } from './app.js?v=169493f0';
+import { design, colorsOf, KEY, isAuto, pushColors, history, record, beginChange, endChange, undoStep, redoStep, PALETTES, tween } from './state.js?v=169493f0';
+import { GROUPS, ERASERS } from './brushes.js?v=169493f0';
+import { pen } from './input.js?v=169493f0';
+import { hex, rgb, hsv, unhsv, lab, unlab } from './color.js?v=169493f0';
 
 const ui = $('ui'), over = $('over');
 export const acts = {};                                            // filled in by the file, print, share and guide modules

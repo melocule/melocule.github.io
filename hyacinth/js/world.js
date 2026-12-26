@@ -1,8 +1,8 @@
 // Everything seen in 3D: camera, light, flowers, card, table, the loose petal sheet, and pressing 3D strokes onto paper.
-import { gl, caps, texture, target, depthTarget, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js?v=275c82af';
-import { V, M, Q, DEG, clamp, mix } from './m.js?v=275c82af';
-import { R, S, SHEET, MAP, FL, NF, VN, VP, TIP_D, TIP_R, PLACE, mesh, card, Q8 } from './shape.js?v=275c82af';
-import { layers, layer, blank, paper, isEmpty, STROKE_GLSL, NOFX, SPEC, undo, layerCopy, changed } from './paint.js?v=275c82af';
+import { gl, caps, texture, target, depthTarget, program, drawFull, FULL_VS, into, vao, buffer } from './gl.js?v=169493f0';
+import { V, M, Q, DEG, clamp, mix } from './m.js?v=169493f0';
+import { R, S, SHEET, MAP, FL, NF, VN, VP, TIP_D, TIP_R, PLACE, mesh, card, Q8 } from './shape.js?v=169493f0';
+import { layers, layer, blank, paper, isEmpty, STROKE_GLSL, NOFX, SPEC, undo, layerCopy, changed } from './paint.js?v=169493f0';
 
 export const cam = { t: [0, 0, 0], h: 8, fov: 26 * DEG, yaw: 0, pitch: .6, roll: 0, ox: 0, oy: 0 };
 export const look = { bg0: [.862, .823, .925], bg1: [.69, .635, .81], shade: .34, sun: V.norm([-.36, -.26, 1]), ext: 5.6 };

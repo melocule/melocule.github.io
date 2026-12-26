@@ -1,15 +1,15 @@
 // A card sent as a link: the person who opens it gets only the closed card on the table, to pull open and turn.
-import * as paint from './paint.js?v=275c82af';
-import { SPEC, isEmpty } from './paint.js?v=275c82af';
-import { A, sc, goStage, finishStroke } from './app.js?v=275c82af';
-import * as app from './app.js?v=275c82af';
-import { design, wait } from './state.js?v=275c82af';
-import { $, el, button } from './ui.js?v=275c82af';
-import { svg } from './icons.js?v=275c82af';
-import { acts, show, freeUI, parts } from './studio.js?v=275c82af';
-import { pack, unpack, wear, adopt, portrait, keepNow } from './file.js?v=275c82af';
-import { hosted, use, canSend, putCard, getCard, toHash, fromHash, shareSheet, plainLink, home } from './host.js?v=275c82af';
-import { hand } from './hand.js?v=275c82af';
+import * as paint from './paint.js?v=169493f0';
+import { SPEC, isEmpty } from './paint.js?v=169493f0';
+import { A, sc, goStage, finishStroke } from './app.js?v=169493f0';
+import * as app from './app.js?v=169493f0';
+import { design, wait } from './state.js?v=169493f0';
+import { $, el, button } from './ui.js?v=169493f0';
+import { svg } from './icons.js?v=169493f0';
+import { acts, show, freeUI, parts } from './studio.js?v=169493f0';
+import { pack, unpack, wear, adopt, portrait, keepNow } from './file.js?v=169493f0';
+import { hosted, use, canSend, putCard, getCard, toHash, fromHash, shareSheet, plainLink, home } from './host.js?v=169493f0';
+import { hand } from './hand.js?v=169493f0';
 
 /* ---- sending ---- */
 const webp = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
