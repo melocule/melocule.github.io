@@ -1,17 +1,17 @@
 // Keeping cards: one file that is both a picture of the card and the whole painting, and a shelf in this browser.
-import { deflate, inflate, crc32 } from './zip.js?v=169493f0';
-import * as paint from './paint.js?v=169493f0';
-import { SPEC, isEmpty } from './paint.js?v=169493f0';
-import * as world from './world.js?v=169493f0';
-import { A, G, sceneOpts, withPose, poke, finishStroke, drawing, goStage, select } from './app.js?v=169493f0';
-import * as app from './app.js?v=169493f0';
-import { design, setDesign, blankDesign, tidyDesign, pushColors, clearHistory, history } from './state.js?v=169493f0';
-import { Q, DEG } from './m.js?v=169493f0';
-import { $, el, button } from './ui.js?v=169493f0';
-import { svg } from './icons.js?v=169493f0';
-import { acts, closePop, sync, thumbsSoon } from './studio.js?v=169493f0';
-import { defaultLines } from './lines.js?v=169493f0';
-import { saveFile, shareSheet } from './host.js?v=169493f0';
+import { deflate, inflate, crc32 } from './zip.js?v=9fc56524';
+import * as paint from './paint.js?v=9fc56524';
+import { SPEC, isEmpty } from './paint.js?v=9fc56524';
+import * as world from './world.js?v=9fc56524';
+import { A, G, sceneOpts, withPose, poke, finishStroke, drawing, goStage, select } from './app.js?v=9fc56524';
+import * as app from './app.js?v=9fc56524';
+import { design, setDesign, blankDesign, tidyDesign, pushColors, clearHistory, history } from './state.js?v=9fc56524';
+import { Q, DEG } from './m.js?v=9fc56524';
+import { $, el, button } from './ui.js?v=9fc56524';
+import { svg } from './icons.js?v=9fc56524';
+import { acts, closePop, sync, thumbsSoon } from './studio.js?v=9fc56524';
+import { defaultLines } from './lines.js?v=9fc56524';
+import { saveFile, shareSheet } from './host.js?v=9fc56524';
 
 const LAYERS = Object.keys(SPEC), T = 256, breathe = () => new Promise(r => setTimeout(r)), enc = new TextEncoder(), dec = new TextDecoder(), MAGIC = 'HYACCARD';
 const join = l => { const o = new Uint8Array(l.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of l) { o.set(x, p); p += x.length; } return o; };

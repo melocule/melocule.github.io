@@ -1,7 +1,7 @@
 // The paper: petal outline, the seven flowers, how they fold, how they sit on the print sheet, and the card.
 // Everything is in inches. Flower frame: drawn side up, the cut-out gap points to +y.
-import { clamp, mix, smooth, seg, V, Q, DEG } from './m.js?v=169493f0';
-import bloom from './bloom-data.js?v=169493f0';
+import { clamp, mix, smooth, seg, V, Q, DEG } from './m.js?v=9fc56524';
+import bloom from './bloom-data.js?v=9fc56524';
 
 export const R = 1.65, S = 3.5, Q8 = Math.PI / 8, C45 = Math.SQRT1_2;
 export const FL = [...'ABCDEFG'], NF = 7, NP = 7;

@@ -1,14 +1,14 @@
 // Putting the real card together: sixteen short looping scenes made of the person's own printed flowers.
-import { $, el, button } from './ui.js?v=169493f0';
-import { svg } from './icons.js?v=169493f0';
-import { R, S, Q8, FL, PLACE, PAIRS, LAY, LZ, HH, CC, DOT, MID, cutPts, cup, put, poseRays, hideAll, held, fanQ, Qface, card, poseCard, poseOpen, spineAt, mesh } from './shape.js?v=169493f0';
-import { V, Q, M, DEG, clamp, mix, seg, lin, damp } from './m.js?v=169493f0';
-import { fromCanvas } from './gl.js?v=169493f0';
-import * as world from './world.js?v=169493f0';
-import * as marks from './marks.js?v=169493f0';
-import { A, sc, cam, G, cv, setMode, getMode, fitCam, sceneOpts, goStage, poke, unpose, finishStroke } from './app.js?v=169493f0';
-import { design, colorsOf, stopTweens } from './state.js?v=169493f0';
-import { show, freeUI, acts, closePop } from './studio.js?v=169493f0';
+import { $, el, button } from './ui.js?v=9fc56524';
+import { svg } from './icons.js?v=9fc56524';
+import { R, S, Q8, FL, PLACE, PAIRS, LAY, LZ, HH, CC, DOT, MID, cutPts, cup, put, poseRays, hideAll, held, fanQ, Qface, card, poseCard, poseOpen, spineAt, mesh } from './shape.js?v=9fc56524';
+import { V, Q, M, DEG, clamp, mix, seg, lin, damp } from './m.js?v=9fc56524';
+import { fromCanvas } from './gl.js?v=9fc56524';
+import * as world from './world.js?v=9fc56524';
+import * as marks from './marks.js?v=9fc56524';
+import { A, sc, cam, G, cv, setMode, getMode, fitCam, sceneOpts, goStage, poke, unpose, finishStroke } from './app.js?v=9fc56524';
+import { design, colorsOf, stopTweens } from './state.js?v=9fc56524';
+import { show, freeUI, acts, closePop } from './studio.js?v=9fc56524';
 
 /* ---- helpers ---- */
 const N = FL, props = world.props, park = { A: [0, 0], B: [2.9, -.6], C: [-2.9, -.6], D: [0, 2.55], E: [3.05, 2.45], F: [-3.05, 2.45], G: [0, -3.45] };

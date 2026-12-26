@@ -1,15 +1,15 @@
 // A card sent as a link: the person who opens it gets only the closed card on the table, to pull open and turn.
-import * as paint from './paint.js?v=169493f0';
-import { SPEC, isEmpty } from './paint.js?v=169493f0';
-import { A, sc, goStage, finishStroke } from './app.js?v=169493f0';
-import * as app from './app.js?v=169493f0';
-import { design, wait } from './state.js?v=169493f0';
-import { $, el, button } from './ui.js?v=169493f0';
-import { svg } from './icons.js?v=169493f0';
-import { acts, show, freeUI, parts } from './studio.js?v=169493f0';
-import { pack, unpack, wear, adopt, portrait, keepNow } from './file.js?v=169493f0';
-import { hosted, use, canSend, putCard, getCard, toHash, fromHash, shareSheet, plainLink, home } from './host.js?v=169493f0';
-import { hand } from './hand.js?v=169493f0';
+import * as paint from './paint.js?v=9fc56524';
+import { SPEC, isEmpty } from './paint.js?v=9fc56524';
+import { A, sc, goStage, finishStroke } from './app.js?v=9fc56524';
+import * as app from './app.js?v=9fc56524';
+import { design, wait } from './state.js?v=9fc56524';
+import { $, el, button } from './ui.js?v=9fc56524';
+import { svg } from './icons.js?v=9fc56524';
+import { acts, show, freeUI, parts } from './studio.js?v=9fc56524';
+import { pack, unpack, wear, adopt, portrait, keepNow } from './file.js?v=9fc56524';
+import { hosted, use, canSend, putCard, getCard, toHash, fromHash, shareSheet, plainLink, home } from './host.js?v=9fc56524';
+import { hand } from './hand.js?v=9fc56524';
 
 /* ---- sending ---- */
 const webp = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
@@ -64,6 +64,6 @@ export async function receive(start) { // true when this page was opened as some
 function flutter() { // a few petals let go the first time it opens
   if (flutter.done || app.calm) return; flutter.done = true; const c = design.f, k = Object.keys(c); for (let i = 0; i < 26; i++) { const p = el('i', 'fall'), s = 10 + Math.random() * 14; p.style.cssText = `left:${50 + (Math.random() - .5) * 46}vw;top:${46 + (Math.random() - .5) * 20}vh;width:${s}px;height:${s * 1.35}px;background:${c[k[i % 7]].base};--x:${(Math.random() - .5) * 70}vw;--y:${-14 - Math.random() * 34}vh;--r:${(Math.random() - .5) * 900}deg;animation-duration:${2.6 + Math.random() * 2.4}s;animation-delay:${.35 + Math.random() * .5}s`; $('over').append(p); setTimeout(() => p.remove(), 6200); }
 }
-const oldStage = acts.stage; acts.stage = (n, p) => { oldStage?.(n, p); if (n != 'done' && $('sent')) { $('sent').remove(); document.body.classList.remove('sending'); sheet?.release?.(); clearHash(); } if (n == 'done') canSend().then(v => { parts.fin.send.style.display = v ? '' : 'none'; }); };
+const oldStage = acts.stage; acts.stage = (n, p) => { oldStage?.(n, p); if (n != 'done' && $('sent')) { $('sent').remove(); document.body.classList.remove('sending'); sheet?.release?.(); clearHash(); } };
 addEventListener('hashchange', () => { if (fromHash(location.hash) && location.hash != sent.hash) location.reload(); });
 acts.share = send;

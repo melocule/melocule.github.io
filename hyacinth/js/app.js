@@ -1,16 +1,16 @@
 // The studio: one table, one card, five things to do with it. Everything here is about where the camera
 // goes, what is on the table, and what a touch means at each moment.
-import { initGL, gl, target } from './gl.js?v=169493f0';
-import { M, V, Q, DEG, clamp, mix, seg, smooth, easeOut, damp, TAU } from './m.js?v=169493f0';
-import { R, S, MAP, FL, NF, VN, VP, FA, FR, TIP_D, TIP_R, mesh, card, poseOpen, poseCard, spineAt } from './shape.js?v=169493f0';
-import * as paint from './paint.js?v=169493f0';
-import * as world from './world.js?v=169493f0';
-import { cam, G } from './world.js?v=169493f0';
-import { design, setDesign, blankDesign, colorsOf, KEY, isAuto, pushColors, history, record, beginChange, endChange, undoStep, redoStep, tween, stepTweens, stopTweens, moving as tweening, wait, calm } from './state.js?v=169493f0';
-import { PRESETS, SMUDGE, ERASERS } from './brushes.js?v=169493f0';
-import { listen, pen } from './input.js?v=169493f0';
-import { hex, rgb, lum } from './color.js?v=169493f0';
-import { $ } from './ui.js?v=169493f0';
+import { initGL, gl, target } from './gl.js?v=9fc56524';
+import { M, V, Q, DEG, clamp, mix, seg, smooth, easeOut, damp, TAU } from './m.js?v=9fc56524';
+import { R, S, MAP, FL, NF, VN, VP, FA, FR, TIP_D, TIP_R, mesh, card, poseOpen, poseCard, spineAt } from './shape.js?v=9fc56524';
+import * as paint from './paint.js?v=9fc56524';
+import * as world from './world.js?v=9fc56524';
+import { cam, G } from './world.js?v=9fc56524';
+import { design, setDesign, blankDesign, colorsOf, KEY, isAuto, pushColors, history, record, beginChange, endChange, undoStep, redoStep, tween, stepTweens, stopTweens, moving as tweening, wait, calm } from './state.js?v=9fc56524';
+import { PRESETS, SMUDGE, ERASERS } from './brushes.js?v=9fc56524';
+import { listen, pen } from './input.js?v=9fc56524';
+import { hex, rgb, lum } from './color.js?v=9fc56524';
+import { $ } from './ui.js?v=9fc56524';
 
 export const cv = $('gl');
 export const sc = { flowers: 0, card: 1, open: .5, turn: 0, bq: 0, sheet: 0, flip: 0, map: 1, art: 1, top: 1, dim: 0, sel: [0, 0, 0, 0, 0, 0, 0], tpl: 0, table: 1, shade: 1, ghost: 1 };

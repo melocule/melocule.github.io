@@ -113,3 +113,12 @@ body.keys [data-key]::after { content: attr(data-key); position: absolute; left:
 @media (max-height: 640px) and (min-width: 561px) { #lens { width: 104px; height: 104px; } #side { bottom: 126px; } }
 @media (max-height: 560px) { #colors { top: 8px; translate: none; bottom: 8px; overflow: auto; } .vs { height: 74px; } #side { padding: 4px 3px; gap: 1px; } #ramp { height: 180px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+#sent .env { aspect-ratio: 1; width: min(100%, calc(100dvh - 330px)); justify-self: center; background: rgba(255,255,255,.08); border-radius: 14px; }
+#sent img.checks { background: conic-gradient(#cfc8da 25%, #fff 0 50%, #cfc8da 0 75%, #fff 0) 0 0 / 22px 22px; }
+#sent .making { position: absolute; left: 14%; right: 14%; top: calc(50% - 5px); height: 10px; border-radius: 5px; background: rgba(255,255,255,.18); overflow: hidden; }
+#sent .making i { display: block; height: 100%; width: 0; background: var(--hot); transition: width .15s linear; }
+#sent .row button { width: 64px; height: 64px; border-radius: 50%; background: var(--paper); color: var(--ink); display: grid; place-items: center; }
+#sent .row button.big { width: 76px; height: 76px; background: var(--hot); color: #fff; }
+#sent .row button.off { opacity: .35; pointer-events: none; display: grid !important; }
+#sent img.off { visibility: hidden; display: block !important; }
+#sent .row button svg { width: 32px; height: 32px; }
